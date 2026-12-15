@@ -1,14 +1,14 @@
 # oeis-tools
 
 [![PyPI](https://img.shields.io/pypi/v/oeis-tools?label=PyPI)](https://pypi.org/project/oeis-tools/)
-[![CI](https://github.com/oeistools/oeis-tools/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/oeistools/oeis-tools/actions/workflows/tests.yml?query=branch%3Amain)
+[![CI](https://github.com/MathOpenTools/oeis-tools/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/MathOpenTools/oeis-tools/actions/workflows/tests.yml?query=branch%3Amain)
 [![Python](https://img.shields.io/pypi/pyversions/oeis-tools)](https://pypi.org/project/oeis-tools/)
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](https://github.com/oeistools/oeis-tools/blob/main/LICENSE)
-[![Documentation](https://img.shields.io/badge/docs-MkDocs-blue)](https://oeistools.github.io/oeis-tools/)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](https://github.com/MathOpenTools/oeis-tools/blob/main/LICENSE)
+[![Documentation](https://img.shields.io/badge/docs-MkDocs-blue)](https://mathopentools.github.io/oeis-tools/)
 
 A focused Python toolkit for working with [OEIS](https://oeis.org) integer sequences: fetch metadata, parse b-files, plot sequence values, and generate citations.
 
-**Full documentation:** https://oeistools.github.io/oeis-tools/
+**Full documentation:** https://mathopentools.github.io/oeis-tools/
 
 ## Table of Contents
 
@@ -56,7 +56,7 @@ pip install "oeis-tools[plot]"
 For local development:
 
 ```bash
-git clone https://github.com/oeistools/oeis-tools.git
+git clone https://github.com/MathOpenTools/oeis-tools.git
 cd oeis-tools
 python -m venv .venv
 source .venv/bin/activate

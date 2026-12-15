@@ -59,10 +59,10 @@ docs = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/oeistools/oeis-tools"
-Repository = "https://github.com/oeistools/oeis-tools"
-Issues = "https://github.com/oeistools/oeis-tools/issues"
-Documentation = "https://github.com/oeistools/oeis-tools#readme"
+Homepage = "https://github.com/MathOpenTools/oeis-tools"
+Repository = "https://github.com/MathOpenTools/oeis-tools"
+Issues = "https://github.com/MathOpenTools/oeis-tools/issues"
+Documentation = "https://github.com/MathOpenTools/oeis-tools#readme"
 
 [tool.setuptools]
 package-dir = { "" = "src" }

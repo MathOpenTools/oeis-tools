@@ -8,6 +8,9 @@ All notable changes to oeis-tools are listed here. The format follows
 
 ### Changed
 
+- The GitHub organization is now MathOpenTools (was oeistools): links, install
+  commands and the documentation site (`mathopentools.github.io`) use the new
+  name. Old GitHub links redirect; old documentation links do not.
 - The README shows five badges (PyPI, CI, Python, licence,
   documentation), and its licence link works on PyPI.
 - The code keeps to 79 characters per line and 72 in comments and
@@ -26,4 +29,4 @@ All notable changes to oeis-tools are listed here. The format follows
 ## [0.2.1]
 
 Earlier versions are described in the
-[GitHub releases](https://github.com/oeistools/oeis-tools/releases).
+[GitHub releases](https://github.com/MathOpenTools/oeis-tools/releases).
