@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools>=68", "wheel"]
+requires = ["setuptools>=82.0.1", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -7,7 +7,7 @@ name = "oeis-tools"
 dynamic = ["version"]
 description = "A Python toolkit for programmatic access, analysis, and visualization of integer sequences from the OEIS (Online Encyclopedia of Integer Sequences)."
 readme = "README.md"
-requires-python = ">=3.9"
+requires-python = ">=3.10"
 license = { file = "LICENSE" }
 
 authors = [
@@ -26,10 +26,11 @@ classifiers = [
   "Intended Audience :: Science/Research",
   "Topic :: Scientific/Engineering :: Mathematics",
   "Programming Language :: Python :: 3 :: Only",
-  "Programming Language :: Python :: 3.9",
   "Programming Language :: Python :: 3.10",
   "Programming Language :: Python :: 3.11",
   "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Programming Language :: Python :: 3.14",
   "License :: OSI Approved :: MIT License",
   "Operating System :: OS Independent"
 ]
@@ -41,15 +42,15 @@ dependencies = [
 [project.optional-dependencies]
 dev = [
   "pytest>=7.4",
-  "pytest-cov>=4.1",
+  "pytest-cov>=7.1.0",
   "ruff>=0.6",
   "build>=1.2",
-  "twine>=5.1",
+  "twine>=6.2",
   "pre-commit>=3.7"
 ]
 
 plot = [
-  "matplotlib>=3.8"
+  "matplotlib>=3.9.4"
 ]
 
 docs = [
@@ -77,15 +78,33 @@ where = ["src"]
 # ----------------------------
 
 [tool.ruff]
-line-length = 88
-target-version = "py39"
+line-length = 79
+target-version = "py310"
+# The code blocks of README.md keep their aligned comments.
+extend-exclude = ["*.md"]
+force-exclude = true
 
 [tool.ruff.lint]
-select = ["E", "F", "I", "UP"]
+select = ["E", "W", "F", "I", "UP", "D"]
+
+[tool.ruff.lint.pycodestyle]
+max-doc-length = 72
+
+[tool.ruff.lint.pydocstyle]
+convention = "numpy"
+
+[tool.ruff.lint.isort]
+known-first-party = ["oeis_tools"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["D103"]
 
 [tool.ruff.format]
 quote-style = "double"
 indent-style = "space"
+skip-magic-trailing-comma = false
+line-ending = "lf"
+docstring-code-format = true
 
 [tool.pytest.ini_options]
 minversion = "7.0"
