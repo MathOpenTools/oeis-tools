@@ -17,46 +17,76 @@ from .utils import OEIS_URL, check_id, oeis_keyword_description, oeis_url
 
 class Sequence:
     """
-    A class to represent an OEIS sequence, fetching data from the JSON API.
+    An OEIS sequence, with its data fetched from the JSON API.
 
-    Attributes:
-        id (str): The OEIS ID.
-        json (dict): The JSON data fetched from OEIS for the sequence.
-        m_id (str or None): The M ID from the 'id' field (e.g., 'M0692'), or None.
-        n_id (str or None): The N ID from the 'id' field (e.g., 'N0256'), or None.
-        time (datetime or None): The last modification time from the 'time' field.
-        created (datetime or None): The creation time from the 'created' field.
-        link (str): Formatted links from the 'link' field as printable text
-            with hyperlinks.
-        BFile (BFile or None): The BFile object if available, else None.
-        data (list[int]): Parsed integer terms from the 'data' field.
-        data_raw (str): Raw sequence data string from OEIS JSON.
-        name (str): The sequence name from the 'name' field.
-        comment (str): Comments from the 'comment' field.
-        reference (str): References from the 'reference' field.
-        formula (str): Formulas from the 'formula' field.
-        example (str): Examples from the 'example' field.
-        maple (str): Maple code from the 'maple' field.
-        mathematica (str): Mathematica code from the 'mathematica' field.
-        program (str): Programs from the 'program' field.
-        xref (str): Cross-references from the 'xref' field.
-        keyword (list[str]): Keywords parsed from the 'keyword' field.
-        offset (list[int]): Offset values parsed from the 'offset' field.
-        author (list[str]): Author names parsed from the 'author' field.
-        references (str): Additional references from the 'references' field.
-        revision (str): Revision information from the 'revision' field.
+    Attributes
+    ----------
+    id : str
+        The OEIS ID.
+    json : dict
+        The JSON data fetched from OEIS for the sequence.
+    m_id : str or None
+        The M ID from the 'id' field (e.g., 'M0692'), or None.
+    n_id : str or None
+        The N ID from the 'id' field (e.g., 'N0256'), or None.
+    time : datetime or None
+        The last modification time from the 'time' field.
+    created : datetime or None
+        The creation time from the 'created' field.
+    link : str
+        Formatted links from the 'link' field as printable text
+        with hyperlinks.
+    BFile : BFile or None
+        The BFile object if available, else None.
+    data : list[int]
+        Parsed integer terms from the 'data' field.
+    data_raw : str
+        Raw sequence data string from OEIS JSON.
+    name : str
+        The sequence name from the 'name' field.
+    comment : str
+        Comments from the 'comment' field.
+    reference : str
+        References from the 'reference' field.
+    formula : str
+        Formulas from the 'formula' field.
+    example : str
+        Examples from the 'example' field.
+    maple : str
+        Maple code from the 'maple' field.
+    mathematica : str
+        Mathematica code from the 'mathematica' field.
+    program : str
+        Programs from the 'program' field.
+    xref : str
+        Cross-references from the 'xref' field.
+    keyword : list[str]
+        Keywords parsed from the 'keyword' field.
+    offset : list[int]
+        Offset values parsed from the 'offset' field.
+    author : list[str]
+        Author names parsed from the 'author' field.
+    references : str
+        Additional references from the 'references' field.
+    revision : str
+        Revision information from the 'revision' field.
     """
 
     def __init__(self, oeis_id: str) -> None:
         """
         Initialize the Sequence with the given OEIS ID.
 
-        Args:
-            oeis_id (str): The OEIS ID, e.g., 'A000001'.
+        Parameters
+        ----------
+        oeis_id : str
+            The OEIS ID, e.g., 'A000001'.
 
-        Raises:
-            ValueError: If the oeis_id is invalid.
-            requests.HTTPError: If the request fails.
+        Raises
+        ------
+        ValueError
+            If the oeis_id is invalid.
+        requests.HTTPError
+            If the request fails.
         """
         if not check_id(oeis_id):
             raise ValueError(f"Invalid OEIS ID: {oeis_id}")
@@ -73,7 +103,9 @@ class Sequence:
         self.name = self.json.get("name", "")
         comment_raw = self.json.get("comment", [])
         self.comment = (
-            "\n".join(comment_raw) if isinstance(comment_raw, list) else comment_raw
+            "\n".join(comment_raw)
+            if isinstance(comment_raw, list)
+            else comment_raw
         )
         reference_raw = self.json.get("reference", [])
         self.reference = (
@@ -83,14 +115,20 @@ class Sequence:
         )
         formula_raw = self.json.get("formula", [])
         self.formula = (
-            "\n".join(formula_raw) if isinstance(formula_raw, list) else formula_raw
+            "\n".join(formula_raw)
+            if isinstance(formula_raw, list)
+            else formula_raw
         )
         example_raw = self.json.get("example", [])
         self.example = (
-            "\n".join(example_raw) if isinstance(example_raw, list) else example_raw
+            "\n".join(example_raw)
+            if isinstance(example_raw, list)
+            else example_raw
         )
         maple_raw = self.json.get("maple", [])
-        self.maple = "\n".join(maple_raw) if isinstance(maple_raw, list) else maple_raw
+        self.maple = (
+            "\n".join(maple_raw) if isinstance(maple_raw, list) else maple_raw
+        )
         mathematica_raw = self.json.get("mathematica", [])
         self.mathematica = (
             "\n".join(mathematica_raw)
@@ -99,10 +137,14 @@ class Sequence:
         )
         program_raw = self.json.get("program", [])
         self.program = (
-            "\n".join(program_raw) if isinstance(program_raw, list) else program_raw
+            "\n".join(program_raw)
+            if isinstance(program_raw, list)
+            else program_raw
         )
         xref_raw = self.json.get("xref", [])
-        self.xref = "\n".join(xref_raw) if isinstance(xref_raw, list) else xref_raw
+        self.xref = (
+            "\n".join(xref_raw) if isinstance(xref_raw, list) else xref_raw
+        )
         self.keyword = self._parse_keywords(self.json.get("keyword", ""))
         self.offset = self._parse_offset(self.json.get("offset", ""))
         self.author = self._parse_authors(self.json.get("author", ""))
@@ -124,13 +166,16 @@ class Sequence:
         time_str = self.json.get("time")
         self.time = datetime.fromisoformat(time_str) if time_str else None
         created_str = self.json.get("created")
-        self.created = datetime.fromisoformat(created_str) if created_str else None
+        self.created = (
+            datetime.fromisoformat(created_str) if created_str else None
+        )
 
         # Parse links as formatted text with hyperlinks
         links = self.json.get("link", [])
         formatted_links = []
         for link in links:
-            # Parse HTML <a href="url">text</a> and convert to Markdown [text](url)
+            # Parse HTML <a href="url">text</a> and convert to Markdown
+            # [text](url)
             match = re.search(r'<a href="([^"]*)">(.*?)</a>', link)
             if match:
                 url, text = match.groups()
@@ -138,7 +183,8 @@ class Sequence:
                     url = OEIS_URL + url
                 formatted_links.append(f"[{text}]({url})")
             else:
-                # If no <a>, just add the text, but replace relative URLs
+                # If no <a>, just add the text, but replace relative
+                # URLs
                 formatted_link = re.sub(r'href="/', f'href="{OEIS_URL}/', link)
                 formatted_links.append(formatted_link)
         self.link = "\n".join(formatted_links) if formatted_links else ""
@@ -150,8 +196,10 @@ class Sequence:
         """
         Return summary information about the attached b-file data.
 
-        Returns:
-            dict: Metadata and basic stats for b-file values.
+        Returns
+        -------
+        dict
+            Metadata and basic stats for b-file values.
         """
         data = self.bfile.get_bfile_data() if self.bfile else None
         if data is None:
@@ -181,8 +229,10 @@ class Sequence:
         """
         Extract OEIS IDs from the parsed cross-reference text.
 
-        Returns:
-            list[str]: Unique OEIS IDs (e.g. ``A000045``) in first-seen order.
+        Returns
+        -------
+        list[str]
+            Unique OEIS IDs (e.g. ``A000045``) in first-seen order.
         """
         xref_text = self.xref or ""
         ids = re.findall(r"A\d{6}", xref_text)
@@ -194,15 +244,22 @@ class Sequence:
         """
         Download the OEIS graph image as PNG bytes.
 
-        Args:
-            timeout (int | float): Timeout in seconds for the HTTP request.
-            use_cache (bool): When True, reuse previously downloaded PNG bytes.
+        Parameters
+        ----------
+        timeout : int or float
+            Timeout in seconds for the HTTP request.
+        use_cache : bool
+            When True, reuse previously downloaded PNG bytes.
 
-        Returns:
-            bytes: PNG file content.
+        Returns
+        -------
+        bytes
+            PNG file content.
 
-        Raises:
-            requests.HTTPError: When the OEIS request fails.
+        Raises
+        ------
+        requests.HTTPError
+            When the OEIS request fails.
         """
         if use_cache and getattr(self, "_graph_png", None) is not None:
             return self._graph_png
@@ -223,19 +280,27 @@ class Sequence:
         use_cache: bool = True,
     ) -> Any | bytes:
         """
-        Retrieve the OEIS graph image in a form suitable for Jupyter display.
+        Retrieve the OEIS graph image for display in Jupyter.
 
-        When IPython is available, this returns an ``IPython.display.Image``.
-        Otherwise it returns the raw PNG bytes.
+        When IPython is available, this returns an
+        ``IPython.display.Image``. Otherwise it returns the raw PNG
+        bytes.
 
-        Args:
-            width (int | None): Display width in pixels.
-            height (int | None): Display height in pixels.
-            timeout (int | float): Timeout in seconds for the HTTP request.
-            use_cache (bool): When True, reuse previously downloaded PNG bytes.
+        Parameters
+        ----------
+        width : int or None
+            Display width in pixels.
+        height : int or None
+            Display height in pixels.
+        timeout : int or float
+            Timeout in seconds for the HTTP request.
+        use_cache : bool
+            When True, reuse previously downloaded PNG bytes.
 
-        Returns:
-            IPython.display.Image | bytes: Display object or raw PNG bytes.
+        Returns
+        -------
+        IPython.display.Image or bytes
+            Display object or raw PNG bytes.
         """
         png_bytes = self.get_graph_png(timeout=timeout, use_cache=use_cache)
         try:
@@ -248,8 +313,10 @@ class Sequence:
         """
         Return the parsed sequence data terms.
 
-        Returns:
-            list[int]: Values extracted from ``self.data``.
+        Returns
+        -------
+        list[int]
+            Values extracted from ``self.data``.
         """
         data_raw = self.data
         if isinstance(data_raw, list):
@@ -272,11 +339,15 @@ class Sequence:
         """
         Parse a raw OEIS data field into integer values.
 
-        Args:
-            data_raw (str or list): Raw ``data`` value from OEIS JSON.
+        Parameters
+        ----------
+        data_raw : str or list
+            Raw ``data`` value from OEIS JSON.
 
-        Returns:
-            list[int]: Parsed integer sequence terms.
+        Returns
+        -------
+        list[int]
+            Parsed integer sequence terms.
         """
         if isinstance(data_raw, list):
             tokens = data_raw
@@ -297,11 +368,15 @@ class Sequence:
         """
         Return the OEIS keyword description for a given tag.
 
-        Args:
-            keyword_tag (str): OEIS keyword tag, e.g. ``"nonn"``.
+        Parameters
+        ----------
+        keyword_tag : str
+            OEIS keyword tag, e.g. ``"nonn"``.
 
-        Returns:
-            str or None: Description text, or ``None`` when unknown.
+        Returns
+        -------
+        str or None
+            Description text, or ``None`` when unknown.
         """
         return oeis_keyword_description(keyword_tag)
 
@@ -309,13 +384,19 @@ class Sequence:
         """
         Build a BibTeX ``@misc`` entry citing this OEIS sequence.
 
-        Returns:
-            str: A BibTeX ``@misc`` entry including the sequence authors,
-                creation date (with month and day when available), a title
-                of the form ``"A000045: Fibonacci numbers"``, and the OEIS
-                URL.
+        Returns
+        -------
+        str
+            A BibTeX ``@misc`` entry including the sequence authors,
+            creation date (with month and day when available), a title
+            of the form ``"A000045: Fibonacci numbers"``, and the OEIS
+            URL.
         """
-        authors = " and ".join(self.author) if self.author else "OEIS Foundation Inc."
+        authors = (
+            " and ".join(self.author)
+            if self.author
+            else "OEIS Foundation Inc."
+        )
         year = str(self.created.year) if self.created else ""
         date = self.created.strftime("%Y-%m-%d") if self.created else ""
         url = oeis_url(self.id)
@@ -337,7 +418,9 @@ class Sequence:
         fields.append(("url", f"{{{url}}}"))
 
         width = max(len(name) for name, _ in fields)
-        body = ",\n".join(f"  {name.ljust(width)} = {value}" for name, value in fields)
+        body = ",\n".join(
+            f"  {name.ljust(width)} = {value}" for name, value in fields
+        )
         return f"@misc{{{self.id},\n{body}\n}}"
 
     @staticmethod
@@ -349,11 +432,15 @@ class Sequence:
         emphasis (e.g. ``_Tom Verhoeff_, _N. J. A. Sloane_``). This
         method removes wrapper underscores and returns a list of names.
 
-        Args:
-            author_raw (str or list[str]): Raw author value from OEIS JSON.
+        Parameters
+        ----------
+        author_raw : str or list[str]
+            Raw author value from OEIS JSON.
 
-        Returns:
-            list[str]: Cleaned author names.
+        Returns
+        -------
+        list[str]
+            Cleaned author names.
         """
         if isinstance(author_raw, list):
             chunks = author_raw
@@ -375,7 +462,7 @@ class Sequence:
     @staticmethod
     def _is_date_token(value: str) -> bool:
         """
-        Return True when a token is a date-like value, not an author name.
+        Return True when a token is a date, not an author name.
 
         Examples that should be filtered:
         - ``1964``
@@ -398,7 +485,8 @@ class Sequence:
         """
         Parse OEIS offset field into a list of integers.
 
-        Typical OEIS values look like ``"0,2"`` and are returned as ``[0, 2]``.
+        Typical OEIS values look like ``"0,2"`` and are returned as
+        ``[0, 2]``.
         """
         if isinstance(offset_raw, list):
             tokens = offset_raw
@@ -423,8 +511,8 @@ class Sequence:
         """
         Parse OEIS keyword field into a list of strings.
 
-        Typical OEIS values look like ``"nonn,easy"`` and are returned as
-        ``["nonn", "easy"]``.
+        Typical OEIS values look like ``"nonn,easy"`` and are returned
+        as ``["nonn", "easy"]``.
         """
         if isinstance(keyword_raw, list):
             tokens = keyword_raw
