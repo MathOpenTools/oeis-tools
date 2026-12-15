@@ -18,7 +18,7 @@ Functions
         test_make_triangle
                 Allow the last row to contain fewer terms.
         values_known
-                Serve `request.param` as the b-file of `oeis_id` with no cached terms.
+                Serve `request.param` as `oeis_id`'s uncached b-file.
 """
 
 from __future__ import annotations
@@ -28,6 +28,7 @@ from typing import TYPE_CHECKING
 from unittest.mock import Mock
 
 import pytest
+
 from oeis_tools.triangles import (
     dictionary_triangle,
     get_triangle,
@@ -43,9 +44,11 @@ if TYPE_CHECKING:
 
 @pytest.fixture
 def values_known(
-    monkeypatch: pytest.MonkeyPatch, request: pytest.FixtureRequest, oeis_id: str
+    monkeypatch: pytest.MonkeyPatch,
+    request: pytest.FixtureRequest,
+    oeis_id: str,
 ) -> dict[int, int]:
-    """Serve `request.param` as the b-file of `oeis_id` with no cached terms.
+    """Serve `request.param` as `oeis_id`'s uncached b-file.
 
     (AI generated docstring)
     """
@@ -66,9 +69,13 @@ def values_known(
     (
         pytest.param((), {}, id="empty"),
         pytest.param(
-            (11, 13, 17, 19, 23), {2: [11, 13], 3: [17, 19, 23]}, id="completeRows"
+            (11, 13, 17, 19, 23),
+            {2: [11, 13], 3: [17, 19, 23]},
+            id="completeRows",
         ),
-        pytest.param((11, 13, 17, 19), {2: [11, 13], 3: [17, 19]}, id="partialLastRow"),
+        pytest.param(
+            (11, 13, 17, 19), {2: [11, 13], 3: [17, 19]}, id="partialLastRow"
+        ),
     ),
 )
 def test_make_triangle(
@@ -101,10 +108,18 @@ def test_make_triangle(
             id="triangleDense-2",
         ),
         pytest.param(
-            {2: (11, 13), 3: (17, 19, 23), 5: (29,)}, 0, int, {}, id="triangleDense-0"
+            {2: (11, 13), 3: (17, 19, 23), 5: (29,)},
+            0,
+            int,
+            {},
+            id="triangleDense-0",
         ),
         pytest.param(
-            {2: (11, 13), 3: (17, 19, 23), 5: (29,)}, 6, int, {}, id="triangleDense-6"
+            {2: (11, 13), 3: (17, 19, 23), 5: (29,)},
+            6,
+            int,
+            {},
+            id="triangleDense-6",
         ),
         pytest.param(
             {
@@ -141,7 +156,9 @@ def test_make_lookup_diagonal(
     The samples have n cells in a complete row n, so `int` supplies
     the complete row length. Row 5 has only its first cell.
     """
-    assert make_lookup_diagonal(triangle, diagonal_index, row_length) == expected
+    assert (
+        make_lookup_diagonal(triangle, diagonal_index, row_length) == expected
+    )
 
 
 @pytest.mark.parametrize("oeis_id", ("A400429",))
@@ -158,7 +175,9 @@ def test_make_lookup_diagonal(
     indirect=["values_known"],
 )
 def test_get_triangle(
-    values_known: dict[int, int], oeis_id: str, expected: Mapping[int, Sequence[int]]
+    values_known: dict[int, int],
+    oeis_id: str,
+    expected: Mapping[int, Sequence[int]],
 ) -> None:
     """Fill rows from A400429's offset through the first gap.
 
@@ -209,12 +228,16 @@ def test_get_triangle_diagonal(
             {(2, 1): 601, (3, 1): 607, (4, 1): 613, (4, 2): 617, (5, 1): 619},
             id="sequenceHalf",
         ),
-        pytest.param({2: 11, 5: 19}, {(2, 1): 11, (4, 2): 19}, id="gapAfterFirst"),
+        pytest.param(
+            {2: 11, 5: 19}, {(2, 1): 11, (4, 2): 19}, id="gapAfterFirst"
+        ),
     ),
     indirect=["values_known"],
 )
 def test_get_triangle_cells(
-    values_known: dict[int, int], oeis_id: str, expected: dict[tuple[int, int], int]
+    values_known: dict[int, int],
+    oeis_id: str,
+    expected: dict[tuple[int, int], int],
 ) -> None:
     """Keep cell coordinates across missing b-file indices.
 

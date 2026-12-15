@@ -52,7 +52,9 @@ def _half_rounded_up(n_row: int) -> int:
 
 
 def make_triangle(
-    box_of_integers: Iterable[int], row_length: Callable[[int], int], row_start: int
+    box_of_integers: Iterable[int],
+    row_length: Callable[[int], int],
+    row_start: int,
 ) -> dict[int, list[int]]:
     """Group integers into numbered rows.
 
