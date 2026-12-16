@@ -1,3 +1,7 @@
+# SPDX-License-Identifier: MIT
+# Organization: MathOpenTools
+# Copyright (c) 2025 Enrique Pérez Herrero
+
 [build-system]
 requires = ["setuptools>=82.0.1", "wheel"]
 build-backend = "setuptools.build_meta"

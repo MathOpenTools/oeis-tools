@@ -1,4 +1,8 @@
 // SPDX-License-Identifier: MIT
+// Organization: MathOpenTools
+// Copyright (c) 2025 Enrique Pérez Herrero
+
+// SPDX-License-Identifier: MIT
 // Copyright (c) 2025 EnriquePH
 // MathJax 3 configuration for pymdownx.arithmatex (generic mode),
 // as in the Material for MkDocs documentation.

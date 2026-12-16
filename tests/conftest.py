@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: MIT
-# Copyright (c) 2025 EnriquePH
+# Organization: MathOpenTools
+# Copyright (c) 2025 Enrique Pérez Herrero
 
 """Pytest configuration for local source imports."""
 
