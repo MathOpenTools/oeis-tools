@@ -1,6 +1,8 @@
-"""Read OEIS b-files by row, diagonal, or cell.
+# SPDX-License-Identifier: MIT
+# Organization: MathOpenTools
+# Copyright (c) 2026 Hunter Hogan
 
-(AI generated docstring)
+"""Read OEIS b-files by row, diagonal, or cell.
 
 The first lookup downloads the b-file. Later lookups reuse its terms.
 
@@ -35,10 +37,7 @@ if TYPE_CHECKING:
 
 
 class TriangleMetadata(TypedDict):
-    """Describe the row layout and indexed terms of a b-file.
-
-    (AI generated docstring)
-    """
+    """Describe the row layout and indexed terms of a b-file."""
 
     offset: int
     values_known: dict[int, int]
@@ -57,8 +56,6 @@ def make_triangle(
     row_start: int,
 ) -> dict[int, list[int]]:
     """Group integers into numbered rows.
-
-    (AI generated docstring)
 
     Parameters
     ----------
@@ -93,8 +90,6 @@ def make_lookup_diagonal(
     row_length: Callable[[int], int],
 ) -> dict[int, int]:
     """Select diagonal cells using complete row lengths.
-
-    (AI generated docstring)
 
     Parameters
     ----------
@@ -136,8 +131,6 @@ def _make_coordinates_row(
 def get_metadata_triangle(oeis_id: str) -> TriangleMetadata:
     """Get a triangle's layout and indexed b-file terms.
 
-    (AI generated docstring)
-
     Parameters
     ----------
     oeis_id : str
@@ -161,8 +154,6 @@ def get_metadata_triangle(oeis_id: str) -> TriangleMetadata:
 
 def get_triangle(oeis_id: str) -> dict[int, list[int]]:
     """Group consecutive b-file terms into triangle rows.
-
-    (AI generated docstring)
 
     Parameters
     ----------
@@ -189,8 +180,6 @@ def get_triangle(oeis_id: str) -> dict[int, list[int]]:
 def get_triangle_diagonal(oeis_id: str, diagonal_index: int) -> dict[int, int]:
     """Select a diagonal from the triangle's known rows.
 
-    (AI generated docstring)
-
     Parameters
     ----------
     oeis_id : str
@@ -213,8 +202,6 @@ def get_triangle_diagonal(oeis_id: str, diagonal_index: int) -> dict[int, int]:
 
 def get_triangle_cells(oeis_id: str) -> dict[tuple[int, int], int]:
     """Index known b-file terms by row and column.
-
-    (AI generated docstring)
 
     Parameters
     ----------

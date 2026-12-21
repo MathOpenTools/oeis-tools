@@ -1,6 +1,8 @@
-"""Test triangle helpers and lookups with offline b-files.
+# SPDX-License-Identifier: MIT
+# Organization: MathOpenTools
+# Copyright (c) 2026 Hunter Hogan
 
-(AI generated docstring)
+"""Test triangle helpers and lookups with offline b-files.
 
 Contents
 --------
@@ -48,10 +50,7 @@ def values_known(
     request: pytest.FixtureRequest,
     oeis_id: str,
 ) -> dict[int, int]:
-    """Serve `request.param` as `oeis_id`'s uncached b-file.
-
-    (AI generated docstring)
-    """
+    """Serve `request.param` as `oeis_id`'s uncached b-file."""
     monkeypatch.setitem(dictionary_triangle[oeis_id], "values_known", {})
     monkeypatch.setattr(
         "requests.get",
@@ -82,8 +81,6 @@ def test_make_triangle(
     box_of_integers: Iterable[int], expected: dict[int, list[int]]
 ) -> None:
     """Allow the last row to contain fewer terms.
-
-    (AI generated docstring)
 
     Row 2 takes two terms, then row 3 takes up to three terms.
     """
@@ -151,8 +148,6 @@ def test_make_lookup_diagonal(
 ) -> None:
     """Select the cell at column `row_length(n) - j`.
 
-    (AI generated docstring)
-
     The samples have n cells in a complete row n, so `int` supplies
     the complete row length. Row 5 has only its first cell.
     """
@@ -180,8 +175,6 @@ def test_get_triangle(
     expected: Mapping[int, Sequence[int]],
 ) -> None:
     """Fill rows from A400429's offset through the first gap.
-
-    (AI generated docstring)
 
     Row n has floor(n/2) cells and the first row is n = 2. The last
     row retains any terms available before the first missing index.
@@ -211,8 +204,6 @@ def test_get_triangle_diagonal(
 ) -> None:
     """Select A400429's diagonal j from the known cells.
 
-    (AI generated docstring)
-
     The one-based column is floor(n/2) - j + 1. Row 5 has only column 1,
     which belongs to diagonal 2.
     """
@@ -241,8 +232,6 @@ def test_get_triangle_cells(
 ) -> None:
     """Keep cell coordinates across missing b-file indices.
 
-    (AI generated docstring)
-
     A400429 starts at index 2 and column 1. Its row lengths are
     1, 1, 2, 2, so index 5 is row 4, column 2 even with missing terms.
     """
@@ -250,9 +239,6 @@ def test_get_triangle_cells(
 
 
 def test_get_triangle_unknown() -> None:
-    """Report the unregistered triangle ID in a KeyError.
-
-    (AI generated docstring)
-    """
+    """Report the unregistered triangle ID in a KeyError."""
     with pytest.raises(KeyError, match="^'A000045'$"):
         get_triangle("A000045")
