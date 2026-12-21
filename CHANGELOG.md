@@ -6,6 +6,13 @@ All notable changes to oeis-tools are listed here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- `oeis_tools.triangles` reads the b-file of a triangular sequence by
+  row (`get_triangle`), diagonal (`get_triangle_diagonal`) or cell
+  (`get_triangle_cells`), with its layout in `get_metadata_triangle`.
+  Contributed by Hunter Hogan (#15).
+
 ### Changed
 
 - REUSE 3.3: SPDX headers (MIT; MathOpenTools as organization, Enrique
