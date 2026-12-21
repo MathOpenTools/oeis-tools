@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: MIT
-# Copyright (c) 2025 EnriquePH
+# Organization: MathOpenTools
+# Copyright (c) 2025 Enrique Pérez Herrero
 
 name: CI
 
@@ -74,3 +75,7 @@ jobs:
 
       - name: Run ruff
         run: ruff check src tests
+
+      # REUSE 3.3: every file has its licence and copyright.
+      - name: Check REUSE compliance
+        run: pipx run reuse lint

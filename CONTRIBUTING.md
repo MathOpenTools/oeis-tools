@@ -3,7 +3,7 @@
 ## Development Setup
 
 ```bash
-git clone https://github.com/oeistools/oeis-tools.git
+git clone https://github.com/MathOpenTools/oeis-tools.git
 cd oeis-tools
 python -m venv .venv
 source .venv/bin/activate
