@@ -644,3 +644,51 @@ def test_bfile_plot_data_get_title_typeerror(monkeypatch):
     bfile = BFile("A000045")
     bfile.plot_data(show=False, ax=fake_pyplot.axes)
     assert fake_pyplot.axes.title == "A000045 b-file data"
+
+
+def test_bfile_error_is_none_on_success(monkeypatch):
+    monkeypatch.setattr(
+        "oeis_tools.bfile.requests.get",
+        lambda url, timeout: DummyResponse("0 0\n1 1\n"),
+    )
+    assert BFile("A000045").error is None
+
+
+def test_bfile_error_tells_network_failure(monkeypatch):
+    failure = requests.ConnectionError("network error")
+
+    def fake_get(url, timeout):
+        raise failure
+
+    monkeypatch.setattr("oeis_tools.bfile.requests.get", fake_get)
+    bfile = BFile("A000045")
+    assert bfile.data is None
+    assert bfile.error is failure
+
+
+@pytest.mark.parametrize("line", ("1 x", "1"))
+def test_bfile_error_tells_malformed_line(monkeypatch, line):
+    monkeypatch.setattr(
+        "oeis_tools.bfile.requests.get",
+        lambda url, timeout: DummyResponse(f"# comment\n0 0\n{line}\n"),
+    )
+    bfile = BFile("A000045")
+    assert bfile.data is None
+    assert bfile.indices is None
+    assert isinstance(bfile.error, ValueError)
+    assert "b000045.txt, line 3" in str(bfile.error)
+
+
+def test_bfile_refetch_updates_error(monkeypatch):
+    """Clear the error when a later fetch works, and set it again."""
+    texts = iter(("bad", "0 7", "bad"))
+    monkeypatch.setattr(
+        "oeis_tools.bfile.requests.get",
+        lambda url, timeout: DummyResponse(next(texts)),
+    )
+    bfile = BFile("A000045")
+    assert bfile.error is not None
+    assert bfile.fetch_bfile_data() == [7]
+    assert bfile.error is None
+    assert bfile.fetch_bfile_data() is None
+    assert bfile.error is not None

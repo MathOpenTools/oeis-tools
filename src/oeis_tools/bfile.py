@@ -101,6 +101,10 @@ class BFile:
     data : list[int] or None
         Parsed sequence values from the
         b-file, or None if the b-file could not be retrieved or parsed.
+    error : Exception or None
+        Why ``data`` is None: a ``requests.RequestException`` if the
+        download failed (including HTTP errors such as 404), or a
+        ``ValueError`` if a line is not "n a(n)". None on success.
     """
 
     def __init__(self, oeis_id: str) -> None:
@@ -108,6 +112,7 @@ class BFile:
         self.filename = oeis_bfile(oeis_id)
         self.url = oeis_url(oeis_id, fmt="bfile")
         self.indices = None
+        self.error = None
         self.data = self.fetch_bfile_data()
 
     def fetch_bfile_data(self) -> list[int] | None:
@@ -117,17 +122,21 @@ class BFile:
         Returns
         -------
         list[int] or None
-            Parsed sequence values, or None on failure.
+            Parsed sequence values, or None on failure; ``error``
+            then holds the reason.
         """
+        self.error = None
         try:
             response = requests.get(self.url, timeout=10)
             response.raise_for_status()
-        except requests.RequestException:
+        except requests.RequestException as exc:
+            self.indices = None
+            self.error = exc
             return None
 
         indices = []
         data = []
-        for line in response.text.splitlines():
+        for number, line in enumerate(response.text.splitlines(), 1):
             line = line.strip()
             if not line or line.startswith("#"):
                 continue
@@ -136,8 +145,12 @@ class BFile:
                 index, value, *_ = line.split()
                 indices.append(int(index))
                 data.append(int(value))
-            except (ValueError, IndexError):
+            except ValueError:
                 self.indices = None
+                self.error = ValueError(
+                    f"{self.filename}, line {number}: "
+                    f"expected 'n a(n)', got {line[:60]!r}"
+                )
                 return None
 
         self.indices = indices

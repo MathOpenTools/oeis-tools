@@ -144,6 +144,7 @@ bfile.get_filename()      # 'b000045.txt'
 bfile.get_url()           # 'https://oeis.org/A000045/b000045.txt'
 bfile.get_bfile_data()    # list[int] | None
 bfile.get_bfile_indices() # list[int] | None, the b-file's first column
+bfile.error               # None, or why there is no data
 
 bfile.plot_data(50, show=False)                         # first 50 points
 bfile.plot_data(50, show=False, plot_style="scatter")    # scatter plot
@@ -232,6 +233,8 @@ plt.show()
 - `Sequence(...)` propagates HTTP errors from the OEIS JSON endpoint.
 - `Sequence.get_graph_png()` / `.get_graph_image()` propagate HTTP errors from OEIS.
 - `BFile.get_bfile_data()` returns `None` when a b-file cannot be fetched or parsed.
+  `BFile.error` then says why: a `requests.RequestException` if the download failed,
+  or a `ValueError` if the file is malformed.
 - `BFile.plot_data(...)` raises `ValueError` when no b-file data is available, and
   `ImportError` when `matplotlib` is not installed.
 
