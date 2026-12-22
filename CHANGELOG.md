@@ -33,7 +33,7 @@ All notable changes to oeis-tools are listed here. The format follows
   Pérez Herrero as copyright holder) in every file that takes comments,
   `REUSE.toml` for the rest and the licence text in `LICENSES/`, both in
   the source distribution; pre-commit and CI run `reuse lint`.
-- The GitHub organization is now MathOpenTools (was oeistools): links, install
+- The GitHub organization is now MathOpenTools: links, install
   commands and the documentation site (`mathopentools.github.io`) use the new
   name. Old GitHub links redirect; old documentation links do not.
 - The README shows five badges (PyPI, CI, Python, licence,
