@@ -19,29 +19,6 @@ triangle can be read by passing its `TriangleLayout`:
     ... )
     >>> get_triangle("A007318", pascal)[4]  # doctest: +SKIP
     [1, 4, 6, 4, 1]
-
-Contents
---------
-Classes
-        TriangleLayout
-                Describe how a b-file is arranged in rows.
-Functions
-        clear_triangle_cache
-                Forget the downloaded terms.
-        get_triangle
-                Group consecutive b-file terms into triangle rows.
-        get_triangle_cells
-                Index known b-file terms by row and column.
-        get_triangle_diagonal
-                Select a diagonal from the triangle's known rows.
-        get_triangle_layout
-                Get the layout of a registered triangle.
-        get_triangle_terms
-                Get the b-file terms by index.
-        make_lookup_diagonal
-                Select diagonal cells using complete row lengths.
-        make_triangle
-                Group integers into numbered rows.
 """
 
 from __future__ import annotations
@@ -191,17 +168,17 @@ def get_triangle_layout(oeis_id: str) -> TriangleLayout:
     Parameters
     ----------
     oeis_id : str
-            Registered triangle ID, ignoring case and outer spaces.
+        Registered triangle ID, ignoring case and outer spaces.
 
     Returns
     -------
     layout : TriangleLayout
-            Layout from `TRIANGLE_LAYOUTS`.
+        Layout from `TRIANGLE_LAYOUTS`.
 
     Raises
     ------
     ValueError
-            If the ID is invalid or the triangle is not registered.
+        If the ID is invalid or the triangle is not registered.
     """
     normalized = _normalize_id(oeis_id)
     try:
@@ -230,19 +207,19 @@ def get_triangle_terms(oeis_id: str) -> Mapping[int, int]:
     Parameters
     ----------
     oeis_id : str
-            OEIS ID, ignoring case and outer spaces.
+        OEIS ID, ignoring case and outer spaces.
 
     Returns
     -------
     terms : Mapping[int, int]
-            Read-only terms keyed by their b-file index. If the
-            download fails, it is empty and the next lookup tries
-            again.
+        Read-only terms keyed by their b-file index. If the
+        download fails, it is empty and the next lookup tries
+        again.
 
     Raises
     ------
     ValueError
-            If the ID is invalid.
+        If the ID is invalid.
     """
     try:
         return _load_terms(_normalize_id(oeis_id))
@@ -278,21 +255,21 @@ def get_triangle(
     Parameters
     ----------
     oeis_id : str
-            Triangle ID, ignoring case and outer spaces.
+        Triangle ID, ignoring case and outer spaces.
     layout : TriangleLayout or None
-            Layout of the triangle. By default, the registered one.
+        Layout of the triangle. By default, the registered one.
 
     Returns
     -------
     triangle : dict[int, list[int]]
-            Rows up to the first missing index, starting at the
-            OEIS offset. The last row can be partial.
+        Rows up to the first missing index, starting at the
+        OEIS offset. The last row can be partial.
 
     Raises
     ------
     ValueError
-            If the ID is invalid, the triangle is not registered and
-            has no `layout`, or the b-file starts at another offset.
+        If the ID is invalid, the triangle is not registered and
+        has no `layout`, or the b-file starts at another offset.
     """
     layout, terms = _resolve(oeis_id, layout)
     indices = takewhile(terms.__contains__, count(layout.offset))
@@ -309,22 +286,22 @@ def get_triangle_diagonal(
     Parameters
     ----------
     oeis_id : str
-            Triangle ID, ignoring case and outer spaces.
+        Triangle ID, ignoring case and outer spaces.
     diagonal_index : int
-            Distance from the end of a complete row, starting at 1.
+        Distance from the end of a complete row, starting at 1.
     layout : TriangleLayout or None
-            Layout of the triangle. By default, the registered one.
+        Layout of the triangle. By default, the registered one.
 
     Returns
     -------
     diagonal : dict[int, int]
-            Known cells by row, including the last partial row
-            when it contains the selected cell.
+        Known cells by row, including the last partial row
+        when it contains the selected cell.
 
     Raises
     ------
     ValueError
-            As in `get_triangle`.
+        As in `get_triangle`.
     """
     if layout is None:
         layout = get_triangle_layout(oeis_id)
@@ -351,20 +328,20 @@ def get_triangle_cells(
     Parameters
     ----------
     oeis_id : str
-            Triangle ID, ignoring case and outer spaces.
+        Triangle ID, ignoring case and outer spaces.
     layout : TriangleLayout or None
-            Layout of the triangle. By default, the registered one.
+        Layout of the triangle. By default, the registered one.
 
     Returns
     -------
     cells : dict[tuple[int, int], int]
-            Known values keyed by the OEIS coordinates `(n, k)`.
-            Gaps in the b-file leave the other keys unchanged.
+        Known values keyed by the OEIS coordinates `(n, k)`.
+        Gaps in the b-file leave the other keys unchanged.
 
     Raises
     ------
     ValueError
-            As in `get_triangle`.
+        As in `get_triangle`.
     """
     layout, terms = _resolve(oeis_id, layout)
     if not terms:

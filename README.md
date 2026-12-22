@@ -33,6 +33,7 @@ A focused Python toolkit for working with [OEIS](https://oeis.org) integer seque
 - Download the OEIS-hosted graph image, or display it inline in Jupyter
 - Fetch and parse b-file numeric data via `BFile`
 - Plot b-file values with line, joined, or scatter styles (large-integer safe)
+- Read triangular sequences by row, diagonal or cell with `oeis_tools.triangles`
 - Create your own b-file from a list of computed values with `create_bfile`
 
 ## Requirements
@@ -153,6 +154,25 @@ bfile.plot_data(50, show=False, plot_style="joined")     # joined/line plot
 ax = bfile.plot_data(show=False, return_ax=True)         # matplotlib Axes
 ```
 
+### Triangles
+
+Read the b-file of a triangular sequence by row, diagonal or cell. Common
+layouts are registered; describe any other with a `TriangleLayout`:
+
+```python
+from oeis_tools.triangles import TriangleLayout, get_triangle
+
+get_triangle("A001263")[4]          # [1, 6, 6, 1], Narayana numbers
+
+pascal = TriangleLayout(
+    offset=0, row_length=lambda n: n + 1, row_start=0, column_start=0
+)
+get_triangle("A007318", pascal)[4]  # [1, 4, 6, 4, 1]
+```
+
+See the [usage guide](https://mathopentools.github.io/oeis-tools/usage/#reading-triangles)
+for diagonals, cells and incomplete b-files.
+
 ### Creating a B-file
 
 If you compute your own sequence, write it out in the standard OEIS b-file
@@ -228,6 +248,16 @@ plt.show()
 **`create_bfile(oeis_id: str, data: list[int], offset: int = 1, output_path: str | None = None) -> str`**
 (module: `oeis_tools.bfile`)
 
+**Triangles** (module: `oeis_tools.triangles`)
+
+- `TriangleLayout(offset, row_length, row_start, column_start)`
+- `get_triangle(oeis_id, layout=None) -> dict[int, list[int]]`
+- `get_triangle_diagonal(oeis_id, diagonal_index, layout=None) -> dict[int, int]`
+- `get_triangle_cells(oeis_id, layout=None) -> dict[tuple[int, int], int]`
+- `get_triangle_layout(oeis_id) -> TriangleLayout`
+- `get_triangle_terms(oeis_id) -> Mapping[int, int]`
+- `clear_triangle_cache() -> None`
+
 ## Error Behavior
 
 - `Sequence(...)` raises `ValueError` for invalid OEIS IDs.
@@ -236,6 +266,9 @@ plt.show()
 - `BFile.get_bfile_data()` returns `None` when a b-file cannot be fetched or parsed.
   `BFile.error` then says why: a `requests.RequestException` if the download failed,
   or a `ValueError` if the file is malformed.
+- The triangle functions raise `ValueError` for an unregistered triangle without a
+  layout, or a layout with the wrong offset. They return an empty result when the
+  b-file cannot be fetched.
 - `BFile.plot_data(...)` raises `ValueError` when no b-file data is available, and
   `ImportError` when `matplotlib` is not installed.
 

@@ -59,6 +59,70 @@ print(f"Keywords: {seq.keyword}")
 print(f"Data: {seq.data[:10]}")
 ```
 
+## Reading Triangles
+
+The OEIS stores a triangle as a single sequence, read by rows. The
+`oeis_tools.triangles` module puts the terms of its b-file back in rows.
+
+### Registered Triangles
+
+The triangles in `TRIANGLE_LAYOUTS` need only their OEIS ID. For example,
+A001263 is the triangle of Narayana numbers:
+
+```python
+from oeis_tools.triangles import (
+    get_triangle,
+    get_triangle_cells,
+    get_triangle_diagonal,
+)
+
+rows = get_triangle("A001263")
+rows[4]  # [1, 6, 6, 1]
+
+# Diagonals count from the end of each row, starting at 1
+diagonal = get_triangle_diagonal("A001263", 2)
+diagonal[4]  # 6
+
+# Cells use the row and column numbers of the OEIS entry
+cells = get_triangle_cells("A001263")
+cells[4, 2]  # 6
+```
+
+The three functions return dictionaries: rows and diagonals are keyed by row
+number, and cells by `(row, column)`.
+
+### Any Other Triangle
+
+Describe the triangle with a `TriangleLayout` and pass it to the same
+functions. Pascal's triangle (A007318) starts at index 0, row 0 and column 0,
+and row `n` has `n + 1` cells:
+
+```python
+from oeis_tools.triangles import TriangleLayout, get_triangle
+
+pascal = TriangleLayout(
+    offset=0,
+    row_length=lambda n: n + 1,
+    row_start=0,
+    column_start=0,
+)
+
+get_triangle("A007318", pascal)[4]  # [1, 4, 6, 4, 1]
+```
+
+The offset must be the first index of the b-file; otherwise the functions
+raise `ValueError`.
+
+### Incomplete Data
+
+- The last row can be partial if the b-file ends in the middle of it.
+- If the b-file skips an index, `get_triangle` stops there, while
+  `get_triangle_cells` keeps the cells after the gap.
+- If the download fails, the result is empty, and the next call tries again.
+
+Each b-file is downloaded once and its terms are reused. Call
+`clear_triangle_cache()` to download them again.
+
 ## Creating Custom B-Files
 
 If you generate an OEIS sequence locally, you can create a compliant b-file using `create_bfile`.

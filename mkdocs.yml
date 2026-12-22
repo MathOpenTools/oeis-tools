@@ -50,6 +50,7 @@ nav:
   - API Reference:
       - Sequence: reference/sequence.md
       - BFile: reference/bfile.md
+      - Triangles: reference/triangles.md
       - Utils: reference/utils.md
 
 plugins:
@@ -59,6 +60,7 @@ plugins:
         python:
           paths: [src]
           options:
+            docstring_style: numpy
             show_source: true
             show_root_heading: true
             heading_level: 2

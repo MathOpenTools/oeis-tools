@@ -37,6 +37,8 @@ All notable changes to oeis-tools are listed here. The format follows
   docstrings (ruff `line-length = 79`, `max-doc-length = 72`). Nothing
   changes for users.
 - The `dev` extra needs `twine>=6.2` (was 5.1).
+- The documentation covers triangles, and its API reference shows
+  parameters and return values as tables.
 - The documentation link on PyPI opens the documentation site instead of
   the README.
 
