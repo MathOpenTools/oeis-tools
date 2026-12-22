@@ -692,3 +692,15 @@ def test_bfile_refetch_updates_error(monkeypatch):
     assert bfile.error is None
     assert bfile.fetch_bfile_data() is None
     assert bfile.error is not None
+
+
+def test_bfile_without_terms_is_an_error(monkeypatch):
+    monkeypatch.setattr(
+        "oeis_tools.bfile.requests.get",
+        lambda url, timeout: DummyResponse("# only a comment\n"),
+    )
+    bfile = BFile("A000045")
+    assert bfile.data is None
+    assert bfile.indices is None
+    assert isinstance(bfile.error, ValueError)
+    assert str(bfile.error) == "b000045.txt has no terms"

@@ -11,6 +11,8 @@ All notable changes to oeis-tools are listed here. The format follows
 - `oeis_search` searches the OEIS by text or by terms and returns up to
   100 complete `Sequence` objects from a single request.
 - `Sequence.from_record` builds a sequence from an OEIS JSON record.
+- `oeis_available` tells whether the OEIS can be reached, and
+  `extract_oeis_ids` finds the OEIS IDs in a text, as in the R package.
 - `oeis_tools.triangles` reads the b-file of a triangular sequence by
   row (`get_triangle`), diagonal (`get_triangle_diagonal`) or cell
   (`get_triangle_cells`). 16 triangles are registered in
@@ -47,6 +49,8 @@ All notable changes to oeis-tools are listed here. The format follows
 
 ### Fixed
 
+- `BFile.data` is `None`, not an empty list, for a b-file without terms;
+  `BFile.error` says so.
 - `Sequence` raises a clear `ValueError` for an ID without an OEIS entry,
   instead of a `TypeError`.
 

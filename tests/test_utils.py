@@ -4,11 +4,16 @@
 
 """Tests for utility helpers in ``oeis_tools.utils``."""
 
+from unittest.mock import Mock
+
 import pytest
+import requests
 
 from oeis_tools.utils import (
     OEIS_URL,
     check_id,
+    extract_oeis_ids,
+    oeis_available,
     oeis_bfile,
     oeis_keyword_description,
     oeis_url,
@@ -97,3 +102,38 @@ def test_oeis_keyword_description_normalizes_and_handles_unknown():
 def test_oeis_keyword_description_returns_none_for_none_input():
     """Return None when keyword_tag is None."""
     assert oeis_keyword_description(None) is None
+
+
+@pytest.mark.parametrize(
+    "text, expected",
+    (
+        (
+            "Check A000045 and A000001, also A000045 again",
+            ["A000045", "A000001"],
+        ),
+        (["Cf. A000032.", "A000045, A000032"], ["A000032", "A000045"]),
+        ("no IDs here", []),
+        ("", []),
+        (None, []),
+    ),
+)
+def test_extract_oeis_ids(text, expected):
+    assert extract_oeis_ids(text) == expected
+
+
+def test_oeis_available(monkeypatch):
+    get = Mock()
+    monkeypatch.setattr("requests.get", get)
+    assert oeis_available(timeout=2) is True
+    assert get.call_args.kwargs == {"timeout": 2}
+
+
+def test_oeis_not_available(monkeypatch):
+    get = Mock(side_effect=requests.ConnectionError)
+    monkeypatch.setattr("requests.get", get)
+    assert oeis_available() is False
+
+    refused = Mock()
+    refused.raise_for_status.side_effect = requests.HTTPError("403")
+    monkeypatch.setattr("requests.get", Mock(return_value=refused))
+    assert oeis_available() is False

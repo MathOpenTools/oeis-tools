@@ -77,6 +77,8 @@ ot.oeis_bfile("A000045")              # 'b000045.txt'
 ot.oeis_url("A000045")                # 'https://oeis.org/A000045'
 ot.oeis_url("A000045", fmt="json")    # 'https://oeis.org/search?q=id:A000045&fmt=json'
 ot.oeis_keyword_description("nonn")   # 'Displayed terms are nonnegative ...'
+ot.extract_oeis_ids("Cf. A000032.")   # ['A000032']
+ot.oeis_available()                   # True if the OEIS answers
 ```
 
 ### Sequence API
@@ -238,6 +240,8 @@ plt.show()
 **Module-level utilities** (`oeis_tools`)
 
 - `check_id(oeis_id: str) -> bool`
+- `extract_oeis_ids(text: str | Iterable[str] | None) -> list[str]`
+- `oeis_available(timeout=5) -> bool`
 - `oeis_bfile(oeis_id: str) -> str`
 - `oeis_url(oeis_id: str, fmt: str | None = None) -> str`
 - `oeis_keyword_description(keyword_tag: str | None) -> str | None`
@@ -283,7 +287,7 @@ plt.show()
 - `Sequence.get_graph_png()` / `.get_graph_image()` propagate HTTP errors from OEIS.
 - `BFile.get_bfile_data()` returns `None` when a b-file cannot be fetched or parsed.
   `BFile.error` then says why: a `requests.RequestException` if the download failed,
-  or a `ValueError` if the file is malformed.
+  or a `ValueError` if the file is malformed or has no terms.
 - The triangle functions raise `ValueError` for an unregistered triangle without a
   layout, or a layout with the wrong offset. They return an empty result when the
   b-file cannot be fetched.

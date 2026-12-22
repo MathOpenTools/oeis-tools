@@ -104,7 +104,8 @@ class BFile:
     error : Exception or None
         Why ``data`` is None: a ``requests.RequestException`` if the
         download failed (including HTTP errors such as 404), or a
-        ``ValueError`` if a line is not "n a(n)". None on success.
+        ``ValueError`` if a line is not "n a(n)" or there are no terms.
+        None on success.
     """
 
     def __init__(self, oeis_id: str) -> None:
@@ -152,6 +153,10 @@ class BFile:
                     f"expected 'n a(n)', got {line[:60]!r}"
                 )
                 return None
+
+        if not data:
+            self.error = ValueError(f"{self.filename} has no terms")
+            return None
 
         self.indices = indices
         return data

@@ -30,6 +30,8 @@ from .sequence import Sequence
 from .utils import (
     OEIS_URL,
     check_id,
+    extract_oeis_ids,
+    oeis_available,
     oeis_bfile,
     oeis_keyword_description,
     oeis_url,
@@ -38,6 +40,8 @@ from .utils import (
 __all__ = [
     "__version__",
     "check_id",
+    "extract_oeis_ids",
+    "oeis_available",
     "oeis_bfile",
     "oeis_url",
     "oeis_keyword_description",

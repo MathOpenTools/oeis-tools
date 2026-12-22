@@ -11,17 +11,26 @@ Online Encyclopedia of Integer Sequences (OEIS), including:
 - Validation of OEIS sequence identifiers (e.g. ``A000001``).
 - Construction of b-file filenames.
 - OEIS URLs in different formats (web, JSON, text, b-file).
+- Extraction of the identifiers in a text.
+- A check that the OEIS can be reached.
 
-The functions in this module are pure utilities: they perform no network
-requests and have no side effects beyond basic validation.
+Only ``oeis_available`` uses the network; the other functions have no
+side effects.
 """
 
 from __future__ import annotations
 
 import re
+from typing import TYPE_CHECKING
+
+import requests
+
+if TYPE_CHECKING:
+    from collections.abc import Iterable
 
 OEIS_URL = "https://oeis.org"
 OEIS_ID_PATTERN = re.compile(r"^A\d{6}$")
+_ID_IN_TEXT = re.compile(r"A\d{6}")
 
 
 # A mapping of OEIS keyword tags to their descriptions, based on the
@@ -186,3 +195,51 @@ def oeis_keyword_description(keyword_tag: str | None) -> str | None:
     if not tag:
         return None
     return OEIS_KEYWORD_DESCRIPTIONS.get(tag)
+
+
+def extract_oeis_ids(text: str | Iterable[str] | None) -> list[str]:
+    """
+    Extract the OEIS IDs from a text.
+
+    Parameters
+    ----------
+    text : str, Iterable[str] or None
+        Text, or several texts, to search.
+
+    Returns
+    -------
+    list[str]
+        Unique OEIS IDs (e.g. ``A000045``) in first-seen order.
+    """
+    if text is None:
+        return []
+    texts = [text] if isinstance(text, str) else text
+    ids = (oeis_id for part in texts for oeis_id in _ID_IN_TEXT.findall(part))
+    return list(dict.fromkeys(ids))
+
+
+def oeis_available(timeout: int | float = 5) -> bool:
+    """
+    Check whether the OEIS can be reached.
+
+    It sends a small request. The OEIS may be down, or refuse requests
+    from some hosts, such as continuous-integration servers.
+
+    Parameters
+    ----------
+    timeout : int or float
+        Timeout in seconds for the HTTP request.
+
+    Returns
+    -------
+    bool
+        True if the OEIS answered successfully, False otherwise.
+    """
+    try:
+        response = requests.get(
+            oeis_url("A000045", fmt="json"), timeout=timeout
+        )
+        response.raise_for_status()
+    except requests.RequestException:
+        return False
+    return True

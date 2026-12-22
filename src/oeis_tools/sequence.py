@@ -14,7 +14,13 @@ from typing import Any
 import requests
 
 from .bfile import BFile
-from .utils import OEIS_URL, check_id, oeis_keyword_description, oeis_url
+from .utils import (
+    OEIS_URL,
+    check_id,
+    extract_oeis_ids,
+    oeis_keyword_description,
+    oeis_url,
+)
 
 
 class Sequence:
@@ -272,9 +278,7 @@ class Sequence:
         list[str]
             Unique OEIS IDs (e.g. ``A000045``) in first-seen order.
         """
-        xref_text = self.xref or ""
-        ids = re.findall(r"A\d{6}", xref_text)
-        return list(dict.fromkeys(ids))
+        return extract_oeis_ids(self.xref)
 
     def get_graph_png(
         self, *, timeout: int | float = 10, use_cache: bool = True
