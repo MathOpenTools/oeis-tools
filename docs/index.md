@@ -7,6 +7,7 @@ A focused Python toolkit for working with OEIS integer sequences: fetch metadata
 Welcome to the `oeis-tools` documentation. This library allows you to interact with the Online Encyclopedia of Integer Sequences (OEIS) programmatically.
 
 - **Fast & Lightweight:** Fetch sequence metadata and data without bloat.
+- **Search:** Find sequences by text, keyword, author or terms.
 - **Plotting:** Built-in `matplotlib` integration for visualizing sequence data.
 - **Robust:** Includes utilities to parse and cache `b-files`.
 - **Triangles:** Read triangular sequences by row, diagonal or cell.

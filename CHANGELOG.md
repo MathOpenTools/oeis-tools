@@ -8,6 +8,9 @@ All notable changes to oeis-tools are listed here. The format follows
 
 ### Added
 
+- `oeis_search` searches the OEIS by text or by terms and returns up to
+  100 complete `Sequence` objects from a single request.
+- `Sequence.from_record` builds a sequence from an OEIS JSON record.
 - `oeis_tools.triangles` reads the b-file of a triangular sequence by
   row (`get_triangle`), diagonal (`get_triangle_diagonal`) or cell
   (`get_triangle_cells`). 16 triangles are registered in
@@ -41,6 +44,11 @@ All notable changes to oeis-tools are listed here. The format follows
   parameters and return values as tables.
 - The documentation link on PyPI opens the documentation site instead of
   the README.
+
+### Fixed
+
+- `Sequence` raises a clear `ValueError` for an ID without an OEIS entry,
+  instead of a `TypeError`.
 
 ### Removed
 

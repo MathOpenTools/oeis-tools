@@ -59,6 +59,35 @@ print(f"Keywords: {seq.keyword}")
 print(f"Data: {seq.data[:10]}")
 ```
 
+## Searching the OEIS
+
+`oeis_search` takes a text in the
+[OEIS search syntax](https://oeis.org/hints.html) or a list of consecutive
+terms:
+
+```python
+from oeis_tools import oeis_search
+
+for seq in oeis_search("keyword:core fibonacci", limit=5):
+    print(seq.id, seq.name)
+
+catalan = oeis_search([1, 2, 5, 14, 42])[0]
+catalan.id  # 'A000108'
+```
+
+The results are complete `Sequence` objects, so reading their name, terms or
+formulas needs no other request. Sort them with `sort`: `"relevance"` (the
+default), `"references"`, `"number"`, `"modified"` or `"created"`.
+
+- Without an account, the OEIS shows only the first 100 results, so `limit`
+  goes from 1 to 100.
+- If nothing matches, the list is empty.
+- If too much matches, the OEIS shows nothing and `oeis_search` raises
+  `ValueError`: add words or keywords to narrow the search.
+
+The OEIS asks robots not to use its search. Please don't call `oeis_search` in
+long loops.
+
 ## Reading Triangles
 
 The OEIS stores a triangle as a single sequence, read by rows. The

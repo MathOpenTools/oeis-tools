@@ -86,7 +86,7 @@ class Sequence:
         Raises
         ------
         ValueError
-            If the oeis_id is invalid.
+            If the oeis_id is invalid or has no OEIS entry.
         requests.HTTPError
             If the request fails.
         """
@@ -96,7 +96,33 @@ class Sequence:
         json_url = oeis_url(oeis_id, fmt="json")
         response = requests.get(json_url, timeout=10)
         response.raise_for_status()
-        self.json = response.json()[0]
+        records = response.json()
+        if not records:
+            raise ValueError(f"No OEIS entry found for {oeis_id}")
+        self._load(oeis_id, records[0])
+
+    @classmethod
+    def from_record(cls, record: dict[str, Any]) -> Sequence:
+        """
+        Build a sequence from an OEIS JSON record, without a request.
+
+        Parameters
+        ----------
+        record : dict
+            One entry of an OEIS JSON response, with its ``number``.
+
+        Returns
+        -------
+        Sequence
+            The sequence described by the record.
+        """
+        sequence = cls.__new__(cls)
+        sequence._load(f"A{record['number']:06d}", record)
+        return sequence
+
+    def _load(self, oeis_id: str, record: dict[str, Any]) -> None:
+        """Set the attributes from an OEIS JSON record."""
+        self.json = record
         self.id = oeis_id
 
         # Add direct attributes from json

@@ -49,6 +49,7 @@ nav:
   - Usage Guide: usage.md
   - API Reference:
       - Sequence: reference/sequence.md
+      - Search: reference/search.md
       - BFile: reference/bfile.md
       - Triangles: reference/triangles.md
       - Utils: reference/utils.md

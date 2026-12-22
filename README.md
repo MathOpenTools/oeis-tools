@@ -27,6 +27,7 @@ A focused Python toolkit for working with [OEIS](https://oeis.org) integer seque
 
 - Validate OEIS IDs like `A000045` and build canonical OEIS URLs / b-file names
 - Fetch full sequence metadata via `Sequence` (name, authors, comments, formulas, keywords, cross-references, ...)
+- Search the OEIS by text, keyword, author or terms with `oeis_search`
 - Look up OEIS keyword descriptions (e.g. what `nonn` or `easy` mean)
 - Extract cross-referenced OEIS IDs from a sequence's `xref` field
 - Generate a ready-to-use BibTeX citation for any sequence
@@ -110,6 +111,20 @@ seq.get_bfile_info()              # dict: availability + basic stats
 seq.get_bibtex()                  # BibTeX @misc citation, see below
 seq.get_graph_png()               # raw PNG bytes of the OEIS graph
 seq.get_graph_image()             # IPython.display.Image in notebooks, else bytes
+```
+
+### Searching
+
+`oeis_search` takes a text in the OEIS search syntax or a list of terms, and
+returns complete `Sequence` objects:
+
+```python
+from oeis_tools import oeis_search
+
+oeis_search([1, 2, 5, 14, 42])[0].id  # 'A000108', the Catalan numbers
+
+for seq in oeis_search("keyword:core fibonacci", limit=5, sort="number"):
+    print(seq.id, seq.name)
 ```
 
 ### Citing a Sequence
@@ -226,6 +241,7 @@ plt.show()
 - `oeis_bfile(oeis_id: str) -> str`
 - `oeis_url(oeis_id: str, fmt: str | None = None) -> str`
 - `oeis_keyword_description(keyword_tag: str | None) -> str | None`
+- `oeis_search(query, *, limit=10, sort="relevance", timeout=10) -> list[Sequence]`
 
 **`Sequence(oeis_id: str)`**
 
@@ -260,7 +276,9 @@ plt.show()
 
 ## Error Behavior
 
-- `Sequence(...)` raises `ValueError` for invalid OEIS IDs.
+- `Sequence(...)` raises `ValueError` for invalid OEIS IDs and for IDs without an entry.
+- `oeis_search(...)` returns an empty list when nothing matches. It raises `ValueError`
+  for an invalid argument or too many results, and propagates HTTP errors.
 - `Sequence(...)` propagates HTTP errors from the OEIS JSON endpoint.
 - `Sequence.get_graph_png()` / `.get_graph_image()` propagate HTTP errors from OEIS.
 - `BFile.get_bfile_data()` returns `None` when a b-file cannot be fetched or parsed.

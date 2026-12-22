@@ -12,6 +12,7 @@ principles for extensibility.
 
 Key components:
 - Sequence: core class to represent and work with OEIS sequences.
+- oeis_search: search the OEIS by text, keyword, author or terms.
 
 Example usage:
     from oeis_tools import Sequence
@@ -24,6 +25,7 @@ For more details, refer to the documentation in individual modules.
 
 from .__version__ import __version__
 from .bfile import BFile
+from .search import oeis_search
 from .sequence import Sequence
 from .utils import (
     OEIS_URL,
@@ -39,6 +41,7 @@ __all__ = [
     "oeis_bfile",
     "oeis_url",
     "oeis_keyword_description",
+    "oeis_search",
     "OEIS_URL",
     "BFile",
     "Sequence",
