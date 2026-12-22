@@ -8,7 +8,7 @@
 
 A focused Python toolkit for working with [OEIS](https://oeis.org) integer sequences: fetch metadata, parse b-files, plot sequence values, and generate citations.
 
-**Full documentation:** https://mathopentools.github.io/oeis-tools/
+**Full documentation:** <https://mathopentools.github.io/oeis-tools/>
 
 ## Table of Contents
 
@@ -41,7 +41,7 @@ A focused Python toolkit for working with [OEIS](https://oeis.org) integer seque
 
 - Python 3.10+
 - `requests` (installed automatically)
-- Optional: `matplotlib` for plotting (`pip install oeis-tools[plot]`)
+- Optional: `matplotlib` for plotting (`pip install "oeis-tools[plot]"`)
 
 ## Installation
 
@@ -92,11 +92,11 @@ from oeis_tools import Sequence
 seq = Sequence("A000045")
 
 seq.id            # 'A000045'
-seq.name          # 'Fibonacci numbers'
+seq.name          # 'Fibonacci numbers: F(n) = F(n-1) + F(n-2) with ...'
 seq.data          # [0, 1, 1, 2, 3, 5, ...]
-seq.author        # ['N. J. A. Sloane', ...]
-seq.keyword       # ['nonn', 'core', 'easy', 'nice']
-seq.offset        # [0, 2]
+seq.author        # ['N. J. A. Sloane']
+seq.keyword       # ['nonn', 'core', 'nice', 'easy', ...]
+seq.offset        # [0, 4]: first index; position of the first term above 1
 seq.comment       # comments, joined with newlines
 seq.formula       # formulas, joined with newlines
 seq.xref          # cross-reference text
@@ -107,7 +107,7 @@ seq.bfile         # BFile, downloaded the first time it is used
 
 # Convenience methods
 seq.get_data_values()             # [0, 1, 1, 2, 3, 5, ...] (re-parsed as ints)
-seq.get_xref_ids()                # ['A000032', 'A000204', ...]
+seq.get_xref_ids()                # ['A001622', 'A039834', ...]
 seq.get_keyword_description("nonn")
 seq.get_bfile_info()              # dict: availability + basic stats
 seq.get_bibtex()                  # BibTeX @misc citation, see below
@@ -142,12 +142,12 @@ print(seq.get_bibtex())
 ```bibtex
 @misc{A000045,
   author       = {N. J. A. Sloane},
-  title        = {A000045: Fibonacci numbers},
+  title        = {A000045: Fibonacci numbers: F(n) = F(n-1) + F(n-2) with F(0) = 0 and F(1) = 1.},
   howpublished = {The {O}n-{L}ine {E}ncyclopedia of {I}nteger {S}equences},
-  year         = {1964},
-  month        = jan,
-  day          = {01},
-  date         = {1964-01-01},
+  year         = {1991},
+  month        = apr,
+  day          = {30},
+  date         = {1991-04-30},
   url          = {https://oeis.org/A000045}
 }
 ```
@@ -233,7 +233,7 @@ bfile.plot_data(80, ax=ax, show=False, plot_style="joined", color="orange")
 plt.show()
 ```
 
-![Scatter and joined plot of the first 80 Fibonacci numbers (A000045)](docs/images/scatter_vs_joined.png)
+![Scatter and joined plot of the first 80 Fibonacci numbers (A000045)](https://raw.githubusercontent.com/MathOpenTools/oeis-tools/main/docs/images/scatter_vs_joined.png)
 
 ## API Summary
 
@@ -249,6 +249,8 @@ plt.show()
 
 **`Sequence(oeis_id: str)`**
 
+- `Sequence.from_record(record: dict) -> Sequence`
+- `.bfile: BFile`
 - `.get_data_values() -> list[int]`
 - `.get_xref_ids() -> list[str]`
 - `.get_keyword_description(keyword_tag: str) -> str | None`
@@ -259,6 +261,7 @@ plt.show()
 
 **`BFile(oeis_id: str)`**
 
+- `.error: Exception | None`
 - `.get_filename() -> str`
 - `.get_url() -> str`
 - `.get_bfile_data() -> list[int] | None`
@@ -318,12 +321,12 @@ so they run automatically on every commit:
 pre-commit install
 ```
 
-Contribution guide: see [`CONTRIBUTING.md`](CONTRIBUTING.md).
+Contribution guide: see [`CONTRIBUTING.md`](https://github.com/MathOpenTools/oeis-tools/blob/main/CONTRIBUTING.md).
 
 ## Publishing
 
 This repository includes a GitHub Actions publish workflow at
-[`.github/workflows/publish.yml`](.github/workflows/publish.yml).
+[`.github/workflows/publish.yml`](https://github.com/MathOpenTools/oeis-tools/blob/main/.github/workflows/publish.yml).
 
 - Automatic publish trigger: GitHub Release `published`
 - Manual publish trigger: `workflow_dispatch`
@@ -331,4 +334,4 @@ This repository includes a GitHub Actions publish workflow at
 
 ## License
 
-MIT. See [`LICENSE`](LICENSE).
+MIT. See [`LICENSE`](https://github.com/MathOpenTools/oeis-tools/blob/main/LICENSE).

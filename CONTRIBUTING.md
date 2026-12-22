@@ -8,7 +8,7 @@ cd oeis-tools
 python -m venv .venv
 source .venv/bin/activate
 python -m pip install --upgrade pip
-python -m pip install -e ".[dev]"
+python -m pip install -e ".[dev,plot,docs]"
 ```
 
 ## Local Checks
@@ -21,11 +21,13 @@ ruff check . --fix
 pytest -q
 python -m build
 python -m twine check dist/*
+mkdocs build --strict
 ```
 
 ## Pull Requests
 
 - Keep PRs focused on one change set.
 - Add or update tests for behavioral changes.
-- Update `README.md` when user-facing behavior changes.
+- Update `README.md`, the pages in `docs/` and `CHANGELOG.md` when
+  user-facing behavior changes.
 - Ensure GitHub Actions checks are green.

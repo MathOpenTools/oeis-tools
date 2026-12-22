@@ -92,7 +92,7 @@ class BFile:
     oeis_id : str
         The OEIS identifier (e.g., 'A000045').
     filename : str
-        The b-file name (e.g., 'bA000045.txt').
+        The b-file name (e.g., 'b000045.txt').
     url : str
         The URL where the b-file can be downloaded.
     indices : list[int] or None
@@ -168,7 +168,7 @@ class BFile:
         Returns
         -------
         str
-            The b-file filename (e.g., 'bA000045.txt').
+            The b-file filename (e.g., 'b000045.txt').
         """
         return self.filename
 

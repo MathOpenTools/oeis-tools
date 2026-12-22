@@ -2,45 +2,6 @@
 
 This guide covers the core functionalities of `oeis-tools` with practical examples.
 
-## Plotting Data
-
-You can quickly plot sequence data using the built-in matplotlib integration in the `BFile` class. This is particularly useful for observing the behavior of integer sequences visually.
-
-### Example: Plotting a Single Sequence
-
-```python
-import matplotlib.pyplot as plt
-from oeis_tools import BFile
-
-# Fetch the Fibonacci sequence b-file
-bfile = BFile("A000045")
-
-# Plot the first 80 points using a scatter plot
-bfile.plot_data(80, plot_style="scatter", color="black")
-```
-
-### Example: Overlaying Sequences
-
-You can use the `ax` parameter to overlay multiple sequences on the same matplotlib axes.
-
-```python
-import matplotlib.pyplot as plt
-from oeis_tools import BFile
-
-N_POINTS = 200
-
-bfile1 = BFile("A114906")
-bfile2 = BFile("A114904")
-
-fig, ax = plt.subplots()
-
-# Plot first sequence in red without showing the figure yet
-bfile1.plot_data(n=N_POINTS, ax=ax, show=False, color="red")
-
-# Plot second sequence in blue and show the figure
-bfile2.plot_data(n=N_POINTS, ax=ax, show=True, color="blue")
-```
-
 ## Retrieving Metadata
 
 The `Sequence` class fetches the extensive metadata provided by the OEIS JSON API.
@@ -87,6 +48,65 @@ default), `"references"`, `"number"`, `"modified"` or `"created"`.
 
 The OEIS asks robots not to use its search. Please don't call `oeis_search` in
 long loops.
+
+## Reading B-Files
+
+A b-file has more terms than the main entry, often thousands. `BFile`
+downloads and parses it:
+
+```python
+from oeis_tools import BFile
+
+bfile = BFile("A000045")
+bfile.data[:5]     # [0, 1, 1, 2, 3]
+bfile.indices[:5]  # [0, 1, 2, 3, 4]
+```
+
+A `Sequence` has its own in `seq.bfile`, downloaded the first time you use it.
+
+If there is no data, `bfile.data` is `None` and `bfile.error` says why: a
+`requests.RequestException` if the download failed, or a `ValueError` if the
+file is malformed or has no terms.
+
+To know beforehand whether the OEIS answers, call `oeis_available()`.
+
+## Plotting Data
+
+You can quickly plot sequence data using the built-in matplotlib integration in the `BFile` class. It needs `matplotlib`: `pip install "oeis-tools[plot]"`.
+
+### Example: Plotting a Single Sequence
+
+```python
+from oeis_tools import BFile
+
+# Fetch the Fibonacci sequence b-file
+bfile = BFile("A000045")
+
+# Plot the first 80 points using a scatter plot
+bfile.plot_data(80, plot_style="scatter", color="black")
+```
+
+### Example: Overlaying Sequences
+
+You can use the `ax` parameter to overlay multiple sequences on the same matplotlib axes.
+
+```python
+import matplotlib.pyplot as plt
+from oeis_tools import BFile
+
+N_POINTS = 200
+
+bfile1 = BFile("A114906")
+bfile2 = BFile("A114904")
+
+fig, ax = plt.subplots()
+
+# Plot first sequence in red without showing the figure yet
+bfile1.plot_data(n=N_POINTS, ax=ax, show=False, color="red")
+
+# Plot second sequence in blue and show the figure
+bfile2.plot_data(n=N_POINTS, ax=ax, show=True, color="blue")
+```
 
 ## Reading Triangles
 
