@@ -21,6 +21,9 @@ All notable changes to oeis-tools are listed here. The format follows
 
 ### Changed
 
+- `Sequence` downloads the b-file the first time `bfile` or
+  `get_bfile_info()` is used, not when it is created: one request less
+  when only the metadata is needed.
 - REUSE 3.3: SPDX headers (MIT; MathOpenTools as organization, Enrique
   Pérez Herrero as copyright holder) in every file that takes comments,
   `REUSE.toml` for the rest and the licence text in `LICENSES/`, both in

@@ -99,6 +99,7 @@ seq.xref          # cross-reference text
 seq.link          # parsed links as Markdown-style text
 seq.created       # datetime | None
 seq.time          # datetime | None, last modification
+seq.bfile         # BFile, downloaded the first time it is used
 
 # Convenience methods
 seq.get_data_values()             # [0, 1, 1, 2, 3, 5, ...] (re-parsed as ints)

@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import re
 from datetime import datetime
+from functools import cached_property
 from typing import Any
 
 import requests
@@ -37,8 +38,8 @@ class Sequence:
     link : str
         Formatted links from the 'link' field as printable text
         with hyperlinks.
-    BFile : BFile or None
-        The BFile object if available, else None.
+    bfile : BFile
+        The b-file, downloaded the first time it is used.
     data : list[int]
         Parsed integer terms from the 'data' field.
     data_raw : str
@@ -190,8 +191,18 @@ class Sequence:
                 formatted_links.append(formatted_link)
         self.link = "\n".join(formatted_links) if formatted_links else ""
 
-        # Fetch BFile if content if b-file link is present
-        self.bfile = BFile(self.id)
+    @cached_property
+    def bfile(self) -> BFile:
+        """
+        Return the b-file, downloading it the first time.
+
+        Returns
+        -------
+        BFile
+            The b-file of the sequence. Its ``data`` is None if it could
+            not be fetched or parsed.
+        """
+        return BFile(self.id)
 
     def get_bfile_info(self) -> dict:
         """

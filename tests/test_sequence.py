@@ -731,3 +731,28 @@ def test_sequence_get_data_values_parses_string_data_directly(monkeypatch):
     # Manually set data to a raw string (as if __init__ didn't parse it)
     seq.data = "1,2,3,5,8,13"
     assert seq.get_data_values() == [1, 2, 3, 5, 8, 13]
+
+
+def test_sequence_downloads_bfile_only_when_used(monkeypatch):
+    created = []
+
+    class CountingBFile(DummyBFile):
+        """Record each b-file created."""
+
+        def __init__(self, oeis_id):
+            """Store the ID and count the call."""
+            super().__init__(oeis_id)
+            created.append(oeis_id)
+
+    monkeypatch.setattr(
+        "oeis_tools.sequence.requests.get",
+        lambda url, timeout: DummyResponse([{"name": "Fibonacci numbers"}]),
+    )
+    monkeypatch.setattr("oeis_tools.sequence.BFile", CountingBFile)
+
+    seq = Sequence("A000045")
+    assert seq.name == "Fibonacci numbers"
+    assert created == []
+    assert seq.bfile is seq.bfile
+    seq.get_bfile_info()
+    assert created == ["A000045"]
