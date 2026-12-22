@@ -10,8 +10,11 @@ All notable changes to oeis-tools are listed here. The format follows
 
 - `oeis_tools.triangles` reads the b-file of a triangular sequence by
   row (`get_triangle`), diagonal (`get_triangle_diagonal`) or cell
-  (`get_triangle_cells`), with its layout in `get_metadata_triangle`.
-  Contributed by Hunter Hogan (#15).
+  (`get_triangle_cells`). 16 triangles are registered in
+  `TRIANGLE_LAYOUTS`; any other can be read by passing its
+  `TriangleLayout`. Downloaded terms are reused until
+  `clear_triangle_cache` is called. Contributed by Hunter Hogan (#15);
+  layouts and cache reworked in #16.
 
 ### Changed
 

@@ -13,53 +13,70 @@ Functions
                 Keep cell coordinates across missing b-file indices.
         test_get_triangle_diagonal
                 Select A400429's diagonal j from the known cells.
-        test_get_triangle_unknown
-                Report the unregistered triangle ID in a KeyError.
         test_make_lookup_diagonal
                 Select the cell at column `row_length(n) - j`.
         test_make_triangle
                 Allow the last row to contain fewer terms.
         values_known
-                Serve `request.param` as `oeis_id`'s uncached b-file.
+                Serve `request.param` as the uncached b-file.
+
+The other tests cover layouts, IDs, the offset check and the cache.
 """
 
 from __future__ import annotations
 
+from dataclasses import FrozenInstanceError
 from itertools import starmap
 from typing import TYPE_CHECKING
 from unittest.mock import Mock
 
 import pytest
+import requests
 
 from oeis_tools.triangles import (
-    dictionary_triangle,
+    TRIANGLE_LAYOUTS,
+    TriangleLayout,
+    clear_triangle_cache,
     get_triangle,
     get_triangle_cells,
     get_triangle_diagonal,
+    get_triangle_layout,
+    get_triangle_terms,
     make_lookup_diagonal,
     make_triangle,
 )
 
 if TYPE_CHECKING:
-    from collections.abc import Callable, Iterable, Mapping, Sequence
+    from collections.abc import Callable, Iterable, Iterator, Mapping, Sequence
+
+
+PASCAL = TriangleLayout(
+    offset=0, row_length=lambda n: n + 1, row_start=0, column_start=0
+)
+
+
+@pytest.fixture(autouse=True)
+def _empty_cache() -> Iterator[None]:
+    """Start and end each test without cached terms."""
+    clear_triangle_cache()
+    yield
+    clear_triangle_cache()
+
+
+def serve(monkeypatch: pytest.MonkeyPatch, terms: Mapping[int, int]) -> Mock:
+    """Serve `terms` as the b-file of every ID; return the mock."""
+    text = "\n".join(starmap("{} {}".format, terms.items()))
+    get = Mock(return_value=Mock(text=text))
+    monkeypatch.setattr("requests.get", get)
+    return get
 
 
 @pytest.fixture
 def values_known(
-    monkeypatch: pytest.MonkeyPatch,
-    request: pytest.FixtureRequest,
-    oeis_id: str,
+    monkeypatch: pytest.MonkeyPatch, request: pytest.FixtureRequest
 ) -> dict[int, int]:
-    """Serve `request.param` as `oeis_id`'s uncached b-file."""
-    monkeypatch.setitem(dictionary_triangle[oeis_id], "values_known", {})
-    monkeypatch.setattr(
-        "requests.get",
-        Mock(
-            return_value=Mock(
-                text="\n".join(starmap("{} {}".format, request.param.items()))
-            )
-        ),
-    )
+    """Serve `request.param` as the uncached b-file."""
+    serve(monkeypatch, request.param)
     return request.param
 
 
@@ -238,7 +255,77 @@ def test_get_triangle_cells(
     assert get_triangle_cells(oeis_id) == expected
 
 
-def test_get_triangle_unknown() -> None:
-    """Report the unregistered triangle ID in a KeyError."""
-    with pytest.raises(KeyError, match="^'A000045'$"):
-        get_triangle("A000045")
+@pytest.mark.parametrize(
+    "lookup",
+    (
+        get_triangle,
+        get_triangle_cells,
+        get_triangle_layout,
+        lambda oeis_id: get_triangle_diagonal(oeis_id, 1),
+    ),
+)
+def test_unregistered_triangle(lookup: Callable[[str], object]) -> None:
+    with pytest.raises(ValueError, match="A000045 is not a registered.*Tri"):
+        lookup("A000045")
+
+
+@pytest.mark.parametrize("oeis_id", ("", "A45", "B000045", None))
+def test_invalid_id(oeis_id: str) -> None:
+    with pytest.raises(ValueError, match="Invalid OEIS ID"):
+        get_triangle(oeis_id, PASCAL)
+
+
+def test_id_ignores_case_and_spaces(monkeypatch: pytest.MonkeyPatch) -> None:
+    get = serve(monkeypatch, {2: 601})
+    assert get_triangle(" a400429 ") == get_triangle("A400429") == {2: [601]}
+    get.assert_called_once()
+
+
+def test_custom_layout(monkeypatch: pytest.MonkeyPatch) -> None:
+    serve(monkeypatch, dict(enumerate((1, 1, 1, 1, 2, 1))))
+    assert get_triangle("A007318", PASCAL) == {0: [1], 1: [1, 1], 2: [1, 2, 1]}
+    assert get_triangle_diagonal("A007318", 2, PASCAL) == {1: 1, 2: 2}
+    assert get_triangle_cells("A007318", PASCAL)[2, 1] == 2
+
+
+def test_layout_ends_at_empty_row(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Stop at a row of length 0 instead of looping forever."""
+    serve(monkeypatch, {1: 5, 2: 7})
+    layout = TriangleLayout(1, lambda n: 1 if n == 1 else 0, 1, 1)
+    assert get_triangle("A000045", layout) == {1: [5]}
+    assert get_triangle_cells("A000045", layout) == {(1, 1): 5}
+
+
+@pytest.mark.parametrize("lookup", (get_triangle, get_triangle_cells))
+def test_wrong_offset(
+    monkeypatch: pytest.MonkeyPatch, lookup: Callable[..., object]
+) -> None:
+    serve(monkeypatch, {1: 5, 2: 7})
+    with pytest.raises(ValueError, match="starts at index 1.*offset 0"):
+        lookup("A007318", PASCAL)
+
+
+def test_layouts_are_immutable() -> None:
+    with pytest.raises(FrozenInstanceError):
+        TRIANGLE_LAYOUTS["A001263"].offset = 5
+    with pytest.raises(TypeError):
+        TRIANGLE_LAYOUTS["A000045"] = PASCAL
+
+
+def test_cache_can_be_cleared(monkeypatch: pytest.MonkeyPatch) -> None:
+    serve(monkeypatch, {2: 11})
+    assert get_triangle_terms("A400429") == {2: 11}
+    serve(monkeypatch, {2: 11, 3: 13})
+    assert get_triangle_terms("A400429") == {2: 11}
+    clear_triangle_cache()
+    assert get_triangle_terms("A400429") == {2: 11, 3: 13}
+
+
+def test_failed_download_is_retried(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(
+        "requests.get", Mock(side_effect=requests.ConnectionError)
+    )
+    assert get_triangle("A400429") == {}
+    assert get_triangle_cells("A400429") == {}
+    serve(monkeypatch, {2: 11})
+    assert get_triangle("A400429") == {2: [11]}
