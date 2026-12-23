@@ -5,6 +5,7 @@
 """Tests for ``oeis_tools.sequence.Sequence``."""
 
 from datetime import datetime
+from unittest.mock import Mock
 
 import pytest
 import requests
@@ -756,3 +757,85 @@ def test_sequence_downloads_bfile_only_when_used(monkeypatch):
     assert seq.bfile is seq.bfile
     seq.get_bfile_info()
     assert created == ["A000045"]
+
+
+def record(**fields):
+    """Return a minimal OEIS record with other fields."""
+    return {"number": 45, "name": "Fibonacci", "data": "0,1,1", **fields}
+
+
+def serve_page(monkeypatch, text, error=None):
+    """Serve a web page to every request; return the mock."""
+    page = Mock(text=text)
+    page.raise_for_status.side_effect = error
+    get = Mock(return_value=page)
+    monkeypatch.setattr("requests.get", get)
+    return get
+
+
+def test_ext_joins_the_extensions():
+    seq = Sequence.from_record(record(ext=["More terms", "Typo fixed"]))
+    assert seq.ext == "More terms\nTypo fixed"
+    assert Sequence.from_record(record()).ext == ""
+
+
+@pytest.mark.parametrize(
+    "ids, m_id, n_id",
+    (
+        ("M0692 N0256", "M0692", "N0256"),
+        ("M0276", "M0276", None),
+        ("N0320", None, "N0320"),
+        ("", None, None),
+    ),
+)
+def test_former_ids(ids, m_id, n_id):
+    seq = Sequence.from_record(record(id=ids))
+    assert (seq.m_id, seq.n_id) == (m_id, n_id)
+
+
+def test_get_adjacent_ids():
+    seq = Sequence.from_record(record())
+    assert seq.get_adjacent_ids(1) == ["A000044", "A000046"]
+    assert seq.get_adjacent_ids()[::5] == ["A000042", "A000048"]
+    assert seq.get_adjacent_ids(0) == []
+    with pytest.raises(ValueError, match="negative"):
+        seq.get_adjacent_ids(-1)
+    first = Sequence.from_record(record(number=2))
+    assert first.get_adjacent_ids(2) == ["A000001", "A000003", "A000004"]
+
+
+def test_get_context_ids_ignores_titles_and_other_lines(monkeypatch):
+    get = serve_page(
+        monkeypatch,
+        '<div class=sectline>Cf. <a href="/A000032">A000032</a>.</div>\n'
+        "<div class=sectline>Sequence in context: "
+        '<a href="/A039834" title="See A000045.">A039834</a> * '
+        '<a href="/A324969" title="Unlabeled">A324969</a></div>\n'
+        "<div class=sectline>Adjacent sequences: "
+        '<a href="/A000044">A000044</a></div>',
+    )
+    seq = Sequence.from_record(record())
+    assert seq.get_context_ids(timeout=3) == ["A039834", "A324969"]
+    get.assert_called_once_with("https://oeis.org/A000045", timeout=3)
+
+
+def test_get_context_ids_failures(monkeypatch):
+    seq = Sequence.from_record(record())
+    serve_page(monkeypatch, "<html>Something else</html>")
+    with pytest.raises(ValueError, match="A000045 has no"):
+        seq.get_context_ids()
+    serve_page(monkeypatch, "", requests.HTTPError("403"))
+    with pytest.raises(requests.HTTPError):
+        seq.get_context_ids()
+
+
+def test_to_dict_has_the_main_fields():
+    seq = Sequence.from_record(record(id="M0692 N0256", keyword="nonn,core"))
+    fields = seq.to_dict()
+    assert " ".join(fields) == (
+        "id name data offset keyword author ext m_id n_id references "
+        "revision created time"
+    )
+    assert all(getattr(seq, name) == fields[name] for name in fields)
+    fields["data"].append(2)
+    assert seq.data == [0, 1, 1]

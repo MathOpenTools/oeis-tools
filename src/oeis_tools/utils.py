@@ -12,10 +12,10 @@ Online Encyclopedia of Integer Sequences (OEIS), including:
 - Construction of b-file filenames.
 - OEIS URLs in different formats (web, JSON, text, b-file).
 - Extraction of the identifiers in a text.
-- A check that the OEIS can be reached.
+- A check that the OEIS can be reached, and its number of sequences.
 
-Only ``oeis_available`` uses the network; the other functions have no
-side effects.
+Only ``oeis_available`` and ``oeis_total_sequences`` use the network;
+the other functions have no side effects.
 """
 
 from __future__ import annotations
@@ -243,3 +243,32 @@ def oeis_available(timeout: int | float = 5) -> bool:
     except requests.RequestException:
         return False
     return True
+
+
+def oeis_total_sequences(timeout: int | float = 10) -> int:
+    """
+    Return the number of sequences in the OEIS, from its home page.
+
+    Parameters
+    ----------
+    timeout : int or float
+        Timeout in seconds for the HTTP request.
+
+    Returns
+    -------
+    int
+        Number of sequences.
+
+    Raises
+    ------
+    requests.RequestException
+        If the request fails.
+    ValueError
+        If the page does not say the number of sequences.
+    """
+    response = requests.get(OEIS_URL, timeout=timeout)
+    response.raise_for_status()
+    total = re.search(r"Contains (\d+) sequences", response.text)
+    if total is None:
+        raise ValueError("The OEIS home page has no number of sequences")
+    return int(total[1])

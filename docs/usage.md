@@ -49,6 +49,30 @@ default), `"references"`, `"number"`, `"modified"` or `"created"`.
 The OEIS asks robots not to use its search. Please don't call `oeis_search` in
 long loops.
 
+## Related Sequences and Tables
+
+A `Sequence` gives the IDs of other sequences related to it:
+
+```python
+seq = Sequence("A000045")
+
+seq.get_xref_ids()      # cited in its cross-references
+seq.get_adjacent_ids()  # nearest A-numbers
+seq.get_context_ids()   # nearest in lexicographic order of their terms
+```
+
+Only `get_context_ids()` needs a request, to the web page of the sequence.
+
+`to_dict()` returns the main fields. With pandas, which you must install
+separately, the results of a search become a table:
+
+```python
+import pandas as pd
+
+results = oeis_search("keyword:core fibonacci", limit=5)
+table = pd.DataFrame(seq.to_dict() for seq in results)
+```
+
 ## Reading B-Files
 
 A b-file has more terms than the main entry, often thousands. `BFile`

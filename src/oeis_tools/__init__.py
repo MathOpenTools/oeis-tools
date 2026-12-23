@@ -34,6 +34,7 @@ from .utils import (
     oeis_available,
     oeis_bfile,
     oeis_keyword_description,
+    oeis_total_sequences,
     oeis_url,
 )
 
@@ -46,6 +47,7 @@ __all__ = [
     "oeis_url",
     "oeis_keyword_description",
     "oeis_search",
+    "oeis_total_sequences",
     "OEIS_URL",
     "BFile",
     "Sequence",

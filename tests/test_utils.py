@@ -16,6 +16,7 @@ from oeis_tools.utils import (
     oeis_available,
     oeis_bfile,
     oeis_keyword_description,
+    oeis_total_sequences,
     oeis_url,
 )
 
@@ -137,3 +138,21 @@ def test_oeis_not_available(monkeypatch):
     refused.raise_for_status.side_effect = requests.HTTPError("403")
     monkeypatch.setattr("requests.get", Mock(return_value=refused))
     assert oeis_available() is False
+
+
+def test_oeis_total_sequences(monkeypatch):
+    page = Mock(text="Last modified today.  Contains 403089 sequences.")
+    get = Mock(return_value=page)
+    monkeypatch.setattr("requests.get", get)
+    assert oeis_total_sequences(timeout=2) == 403089
+    get.assert_called_once_with("https://oeis.org", timeout=2)
+
+
+def test_oeis_total_sequences_failures(monkeypatch):
+    page = Mock(text="Something else")
+    monkeypatch.setattr("requests.get", Mock(return_value=page))
+    with pytest.raises(ValueError, match="number of sequences"):
+        oeis_total_sequences()
+    page.raise_for_status.side_effect = requests.HTTPError("403")
+    with pytest.raises(requests.HTTPError):
+        oeis_total_sequences()

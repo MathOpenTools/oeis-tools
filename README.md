@@ -79,6 +79,7 @@ ot.oeis_url("A000045", fmt="json")    # 'https://oeis.org/search?q=id:A000045&fm
 ot.oeis_keyword_description("nonn")   # 'Displayed terms are nonnegative ...'
 ot.extract_oeis_ids("Cf. A000032.")   # ['A000032']
 ot.oeis_available()                   # True if the OEIS answers
+ot.oeis_total_sequences()             # 403089 on 23 December 2026
 ```
 
 ### Sequence API
@@ -100,6 +101,7 @@ seq.offset        # [0, 4]: first index; position of the first term above 1
 seq.comment       # comments, joined with newlines
 seq.formula       # formulas, joined with newlines
 seq.xref          # cross-reference text
+seq.ext           # extensions: credits for new terms, corrections...
 seq.link          # parsed links as Markdown-style text
 seq.created       # datetime | None
 seq.time          # datetime | None, last modification
@@ -108,6 +110,9 @@ seq.bfile         # BFile, downloaded the first time it is used
 # Convenience methods
 seq.get_data_values()             # [0, 1, 1, 2, 3, 5, ...] (re-parsed as ints)
 seq.get_xref_ids()                # ['A001622', 'A039834', ...]
+seq.get_adjacent_ids()            # ['A000042', ..., 'A000048']
+seq.get_context_ids()             # "Sequence in context" of its web page
+seq.to_dict()                     # main fields, for a table
 seq.get_keyword_description("nonn")
 seq.get_bfile_info()              # dict: availability + basic stats
 seq.get_bibtex()                  # BibTeX @misc citation, see below
@@ -245,6 +250,7 @@ plt.show()
 - `oeis_bfile(oeis_id: str) -> str`
 - `oeis_url(oeis_id: str, fmt: str | None = None) -> str`
 - `oeis_keyword_description(keyword_tag: str | None) -> str | None`
+- `oeis_total_sequences(timeout=10) -> int`
 - `oeis_search(query, *, limit=10, sort="relevance", timeout=10) -> list[Sequence]`
 
 **`Sequence(oeis_id: str)`**
@@ -253,6 +259,9 @@ plt.show()
 - `.bfile: BFile`
 - `.get_data_values() -> list[int]`
 - `.get_xref_ids() -> list[str]`
+- `.get_adjacent_ids(n=3) -> list[str]`
+- `.get_context_ids(*, timeout=10) -> list[str]`
+- `.to_dict() -> dict`
 - `.get_keyword_description(keyword_tag: str) -> str | None`
 - `.get_bfile_info() -> dict`
 - `.get_bibtex() -> str`

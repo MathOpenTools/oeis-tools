@@ -9,6 +9,7 @@ from __future__ import annotations
 import re
 from datetime import datetime
 from functools import cached_property
+from operator import index
 from typing import Any
 
 import requests
@@ -20,6 +21,22 @@ from .utils import (
     extract_oeis_ids,
     oeis_keyword_description,
     oeis_url,
+)
+
+_DICT_FIELDS = (
+    "id",
+    "name",
+    "data",
+    "offset",
+    "keyword",
+    "author",
+    "ext",
+    "m_id",
+    "n_id",
+    "references",
+    "revision",
+    "created",
+    "time",
 )
 
 
@@ -68,6 +85,9 @@ class Sequence:
         Programs from the 'program' field.
     xref : str
         Cross-references from the 'xref' field.
+    ext : str
+        Extensions, such as credits for new terms or corrections, from
+        the 'ext' field.
     keyword : list[str]
         Keywords parsed from the 'keyword' field.
     offset : list[int]
@@ -179,6 +199,8 @@ class Sequence:
         self.xref = (
             "\n".join(xref_raw) if isinstance(xref_raw, list) else xref_raw
         )
+        ext_raw = self.json.get("ext", [])
+        self.ext = "\n".join(ext_raw) if isinstance(ext_raw, list) else ext_raw
         self.keyword = self._parse_keywords(self.json.get("keyword", ""))
         self.offset = self._parse_offset(self.json.get("offset", ""))
         self.author = self._parse_authors(self.json.get("author", ""))
@@ -190,11 +212,11 @@ class Sequence:
         )
         self.revision = self.json.get("revision", "")
 
-        # Parse M and N IDs from the 'id' field
+        # Parse M and N IDs from the 'id' field; either can be missing
         id_str = self.json.get("id", "")
         parts = id_str.split() if id_str else []
-        self.m_id = parts[0] if parts else None
-        self.n_id = parts[1] if len(parts) > 1 else None
+        self.m_id = next((p for p in parts if p.startswith("M")), None)
+        self.n_id = next((p for p in parts if p.startswith("N")), None)
 
         # Parse time and created as datetime objects
         time_str = self.json.get("time")
@@ -279,6 +301,94 @@ class Sequence:
             Unique OEIS IDs (e.g. ``A000045``) in first-seen order.
         """
         return extract_oeis_ids(self.xref)
+
+    def get_adjacent_ids(self, n: int = 3) -> list[str]:
+        """
+        Return the IDs with the nearest A-numbers, without a request.
+
+        Parameters
+        ----------
+        n : int
+            Number of IDs before the sequence, and of IDs after it.
+
+        Returns
+        -------
+        list[str]
+            OEIS IDs in increasing order, without the sequence itself.
+            None is lower than ``A000001``; the last ones may not exist
+            yet.
+
+        Raises
+        ------
+        ValueError
+            If ``n`` is negative.
+        """
+        if index(n) < 0:
+            raise ValueError(f"n must not be negative: {n}")
+        number = int(self.id[1:])
+        return [
+            f"A{near:06d}"
+            for near in range(max(1, number - n), number + n + 1)
+            if near != number
+        ]
+
+    def get_context_ids(self, *, timeout: int | float = 10) -> list[str]:
+        """
+        Return the IDs that the OEIS lists as "Sequence in context".
+
+        They are the nearest sequences in lexicographic order of their
+        terms, usually three before and three after. Each call downloads
+        the web page of the sequence, as the JSON API lacks them.
+
+        Parameters
+        ----------
+        timeout : int or float
+            Timeout in seconds for the HTTP request.
+
+        Returns
+        -------
+        list[str]
+            OEIS IDs in the order of the page, without the sequence
+            itself.
+
+        Raises
+        ------
+        requests.RequestException
+            If the request fails.
+        ValueError
+            If the page does not have the expected line.
+        """
+        response = requests.get(oeis_url(self.id), timeout=timeout)
+        response.raise_for_status()
+        # The titles of the links can have other IDs: read only links
+        line = re.search(r"Sequence in context:(.*?)</div>", response.text)
+        ids = re.findall(r'href="/(A\d{6,})"', line[1]) if line else []
+        if not ids:
+            raise ValueError(
+                f"The page of {self.id} has no 'Sequence in context' line"
+            )
+        return ids
+
+    def to_dict(self) -> dict[str, Any]:
+        """
+        Return the main fields of the sequence as a dictionary.
+
+        It suits a table with one row per sequence, such as
+        ``pandas.DataFrame(seq.to_dict() for seq in sequences)``.
+
+        Returns
+        -------
+        dict
+            ``id``, ``name``, ``data``, ``offset``, ``keyword``,
+            ``author``, ``ext``, ``m_id``, ``n_id``, ``references``,
+            ``revision``, ``created`` and ``time``, with the same values
+            as the attributes. The lists are copies.
+        """
+        fields = {name: getattr(self, name) for name in _DICT_FIELDS}
+        return {
+            name: list(value) if isinstance(value, list) else value
+            for name, value in fields.items()
+        }
 
     def get_graph_png(
         self, *, timeout: int | float = 10, use_cache: bool = True
