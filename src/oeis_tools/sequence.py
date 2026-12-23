@@ -544,8 +544,11 @@ class Sequence:
             of the form ``"A000045: Fibonacci numbers"``, and the OEIS
             URL.
         """
+        # Braces: "Honaker, Jr." is not "Last, First" for BibTeX
         authors = (
-            " and ".join(self.author)
+            " and ".join(
+                f"{{{name}}}" if "," in name else name for name in self.author
+            )
             if self.author
             else "OEIS Foundation Inc."
         )
@@ -580,9 +583,12 @@ class Sequence:
         """
         Parse OEIS author field into a clean list of author names.
 
-        The OEIS author field may include markdown-like underscores for
-        emphasis (e.g. ``_Tom Verhoeff_, _N. J. A. Sloane_``). This
-        method removes wrapper underscores and returns a list of names.
+        The field is free text: names, registered ones between
+        underscores, joined by commas or "and", then dates and often a
+        credit (``_N. J. A. Sloane_, Apr 14 2010, based on a
+        communication from _Don Knuth_``). The names are read up to the
+        first text that is neither a name nor a date. If it starts with
+        such a text, all the registered names are returned.
 
         Parameters
         ----------
@@ -592,24 +598,46 @@ class Sequence:
         Returns
         -------
         list[str]
-            Cleaned author names.
+            Cleaned author names, without repetitions.
         """
-        if isinstance(author_raw, list):
-            chunks = author_raw
-        elif isinstance(author_raw, str):
-            chunks = author_raw.split(",")
+        if isinstance(author_raw, str):
+            text = author_raw
+        elif isinstance(author_raw, list):
+            text = ", ".join(author_raw)
         else:
             return []
 
-        authors = []
-        for chunk in chunks:
-            name = chunk.strip()
-            name = re.sub(r"^_+|_+$", "", name).strip()
-            if Sequence._is_date_token(name):
+        names = Sequence._leading_names(text) or re.findall(r"_([^_]+)_", text)
+        return list(dict.fromkeys(names))
+
+    @staticmethod
+    def _leading_names(text: str) -> list[str]:
+        """Return the names at the start of an OEIS author field."""
+        names = []
+        for token in re.findall(r"_[^_]+_|[^_,]+", text):
+            if token.startswith("_"):
+                names.append(token.strip("_ "))
                 continue
-            if name:
-                authors.append(name)
-        return authors
+            for part in re.split(r"(?:^|\s)(?:and|&)(?=\s|$)", token):
+                name, bracket, _ = part.partition("(")
+                name = name.strip()
+                if re.search(r"\w", name) and not Sequence._is_date_token(
+                    name
+                ):
+                    if not Sequence._is_plain_name(name):
+                        return names
+                    names.append(name)
+                if bracket:
+                    return names
+        return names
+
+    @staticmethod
+    def _is_plain_name(value: str) -> bool:
+        """Return True for capitalized words and particles (``de``)."""
+        particles = {"de", "la", "van", "von", "der", "den", "da", "di", "du"}
+        return all(
+            word[0].isupper() or word in particles for word in value.split()
+        )
 
     @staticmethod
     def _is_date_token(value: str) -> bool:
@@ -619,17 +647,19 @@ class Sequence:
         Examples that should be filtered:
         - ``1964``
         - ``Apr 28 2012``
-        - ``Apr 28, 2012``
+        - ``Apr 28`` (from ``Apr 28, 2012``)
+        - ``Apr 2012``
         - ``2012-04-28``
         """
-        if re.fullmatch(r"\d{4}", value):
-            return True
-
+        month = r"[A-Za-z]{3,9}\.?"
         date_patterns = [
-            r"[A-Za-z]{3,9}\.? \d{1,2},? \d{4}",
-            r"\d{1,2} [A-Za-z]{3,9}\.? \d{4}",
+            r"\d{4}",
+            rf"{month} (\d{{1,2}} )?\d{{4}}",
+            rf"{month} \d{{1,2}}",
+            rf"\d{{1,2}} {month} \d{{4}}",
             r"\d{4}-\d{2}-\d{2}",
         ]
+        value = value.rstrip(".")
         return any(re.fullmatch(pattern, value) for pattern in date_patterns)
 
     @staticmethod

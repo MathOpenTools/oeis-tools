@@ -55,6 +55,9 @@ All notable changes to oeis-tools are listed here. The format follows
 
 ### Fixed
 
+- `Sequence.author` and `get_bibtex()` split the authors joined by "and"
+  (A007318) and leave out the credits after them, such as "based on a
+  communication from".
 - `Sequence.n_id` is right when the entry has an N-number but no M-number,
   such as A213385; it was stored in `m_id`.
 - `BFile.data` is `None`, not an empty list, for a b-file without terms;
