@@ -290,6 +290,12 @@ plt.show()
 - `get_triangle_terms(oeis_id) -> Mapping[int, int]`
 - `clear_triangle_cache() -> None`
 
+**Triangle indices** (module: `oeis_tools.triangle_index`)
+
+- `locate_index(index, row_length, row_start, offset) -> tuple[int, int]`
+- `locate_row(n, row_length, row_start, offset) -> range`
+- `flatten_triangle(triangle, row_length, row_start, offset) -> dict[int, int]`
+
 ## Error Behavior
 
 - `Sequence(...)` raises `ValueError` for invalid OEIS IDs and for IDs without an entry.

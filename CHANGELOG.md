@@ -26,6 +26,10 @@ All notable changes to oeis-tools are listed here. The format follows
   `TriangleLayout`. Downloaded terms are reused until
   `clear_triangle_cache` is called. Contributed by Hunter Hogan (#15);
   layouts and cache reworked in #16.
+- `oeis_tools.triangle_index` converts between the cells of a triangle and
+  the indices of its b-file, without downloading anything:
+  `locate_index`, `locate_row` and `flatten_triangle`. Contributed by
+  Hunter Hogan (#17).
 - `BFile.error` tells a failed download (`requests.RequestException`)
   from a malformed b-file (`ValueError`). `data` is still `None` in both
   cases.
