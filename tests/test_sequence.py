@@ -597,6 +597,57 @@ def test_parse_authors_with_non_standard_input():
     assert Sequence._parse_authors(42) == []
 
 
+@pytest.mark.parametrize(
+    "raw, names",
+    [
+        (
+            "_N. J. A. Sloane_ and _Mira Bernstein_, Apr 28 1994",
+            ["N. J. A. Sloane", "Mira Bernstein"],
+        ),
+        (
+            "Simon Plouffe and _N. J. A. Sloane_",
+            ["Simon Plouffe", "N. J. A. Sloane"],
+        ),
+        (
+            "_Enoch Haga_ and _G. L. Honaker, Jr._, Apr 09 2000",
+            ["Enoch Haga", "G. L. Honaker, Jr."],
+        ),
+        (
+            "_N. J. A. Sloane_, Apr 14 2010, based on a "
+            "communication from _Don Knuth_",
+            ["N. J. A. Sloane"],
+        ),
+        (
+            "_N. J. A. Sloane_ and _Mira Bernstein_, following a "
+            "suggestion from _Marc LeBrun_",
+            ["N. J. A. Sloane", "Mira Bernstein"],
+        ),
+        (
+            "_Emeric Deutsch_, Feb 16 2011 (based on communication "
+            "from _Vladeta Jovovic_)",
+            ["Emeric Deutsch"],
+        ),
+        (
+            "_Artur Jasinski_ with assistance from Bob Hanlon, Oct 14 2008",
+            ["Artur Jasinski"],
+        ),
+        (
+            "_N. J. A. Sloane_. Entry revised by _Eric W. "
+            "Weisstein_, Jun 12 2012",
+            ["N. J. A. Sloane"],
+        ),
+        (
+            "Originally submitted by _Clark Kimberling_, Aug 27 2008",
+            ["Clark Kimberling"],
+        ),
+        ("_Pierre CAMI_, Apr 28, 2012", ["Pierre CAMI"]),
+    ],
+)
+def test_parse_authors_stops_at_the_credits(raw, names):
+    """Read the names up to the dates and the credits."""
+    assert Sequence._parse_authors(raw) == names
+
+
 # ---- Tests for _parse_offset (lines 369, 373) ----
 
 
@@ -839,3 +890,10 @@ def test_to_dict_has_the_main_fields():
     assert all(getattr(seq, name) == fields[name] for name in fields)
     fields["data"].append(2)
     assert seq.data == [0, 1, 1]
+
+
+def test_sequence_get_bibtex_braces_names_with_a_comma():
+    """Keep BibTeX from reading "Honaker, Jr." as "Last, First"."""
+    record = {"number": 1, "author": "_A. One_ and _G. L. Honaker, Jr._"}
+    bibtex = Sequence.from_record(record).get_bibtex()
+    assert "{A. One and {G. L. Honaker, Jr.}}" in bibtex

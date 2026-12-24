@@ -17,12 +17,12 @@ repos:
     hooks:
       # Run the linter (Python files only)
       - id: ruff-check
-        args: [ --fix ]
-        types_or: [ python, pyi ]
+        args: [--fix]
+        types_or: [python, pyi]
       # Run the formatter (Python files only, not the code blocks in
       # README.md)
       - id: ruff-format
-        types_or: [ python, pyi ]
+        types_or: [python, pyi]
 
   # REUSE 3.3: every file has its licence and copyright
   - repo: https://github.com/fsfe/reuse-tool
