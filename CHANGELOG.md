@@ -8,6 +8,8 @@ All notable changes to oeis-tools are listed here. The format follows
 
 ### Added
 
+- `Makefile` with the common tasks (`make help`): `setup`, `lint`, `test`,
+  `check`, `docs`, `build`, `version`…
 - `oeis_search` searches the OEIS by text or by terms and returns up to
   100 complete `Sequence` objects from a single request.
 - `Sequence.from_record` builds a sequence from an OEIS JSON record.
