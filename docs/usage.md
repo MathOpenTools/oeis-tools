@@ -196,6 +196,32 @@ raise `ValueError`.
 Each b-file is downloaded once and its terms are reused. Call
 `clear_triangle_cache()` to download them again.
 
+### From Cells to B-File Indices and Back
+
+The `oeis_tools.triangle_index` module needs only the layout of the rows and
+downloads nothing. In Pascal's triangle, with `pascal` as above:
+
+```python
+from oeis_tools.triangle_index import (
+    flatten_triangle,
+    locate_index,
+    locate_row,
+)
+
+where = (pascal.row_length, pascal.row_start, pascal.offset)
+
+locate_index(12, *where)  # (4, 2): row 4, third cell
+locate_row(4, *where)     # range(10, 15)
+locate_row(4, *where)[2]  # 12
+
+# The terms by index, with a gap for the missing row 1
+flatten_triangle({0: [1], 2: [1, 2, 1]}, *where)
+# {0: 1, 3: 1, 4: 2, 5: 1}
+```
+
+Columns are counted from 0; add `column_start` to get the column of the OEIS.
+A row or an index before the first one raises `ValueError`.
+
 ## Creating Custom B-Files
 
 If you generate an OEIS sequence locally, you can create a compliant b-file using `create_bfile`.

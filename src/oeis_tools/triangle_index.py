@@ -7,16 +7,24 @@
 The b-file of a triangle has one flat sequence: the rows, one after
 another. These functions need only the layout of the rows. They do not
 download anything.
+
+Columns are counted from zero. To get the column of the OEIS, as in
+`get_triangle_cells`, add the `column_start` of the `TriangleLayout`.
 """
 
 from __future__ import annotations
 
-from functools import partial
-from itertools import accumulate, chain, count, takewhile
+from itertools import accumulate, count, takewhile
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Mapping, Sequence
+
+
+def _check_row(n: int, row_start: int) -> None:
+    """Raise ValueError if row `n` is before the first one."""
+    if n < row_start:
+        raise ValueError(f"Row {n} is before the first row, {row_start}")
 
 
 def flatten_triangle(
@@ -50,6 +58,11 @@ def flatten_triangle(
         Supplied values keyed by flat index, in supplied row and cell
         order. Values beyond the complete length of a row are omitted.
 
+    Raises
+    ------
+    ValueError
+        If a row is before `row_start`.
+
     See Also
     --------
     `make_triangle`
@@ -57,23 +70,20 @@ def flatten_triangle(
     `locate_row`
         Obtain the flat-index range of a complete row.
     """
-    return dict(
-        chain.from_iterable(
-            map(
-                zip,
-                map(
-                    partial(
-                        locate_row,
-                        row_length=row_length,
-                        row_start=row_start,
-                        offset=offset,
-                    ),
-                    triangle,
-                ),
-                triangle.values(),
-            )
+    if not triangle:
+        return {}
+    _check_row(min(triangle), row_start)
+    row_starts = tuple(
+        accumulate(
+            map(row_length, range(row_start, max(triangle))), initial=offset
         )
     )
+    sequence: dict[int, int] = {}
+    for n, cells in triangle.items():
+        first = row_starts[n - row_start]
+        indices = range(first, first + row_length(n))
+        sequence.update(zip(indices, cells, strict=False))
+    return sequence
 
 
 def locate_index(
@@ -101,11 +111,18 @@ def locate_index(
     row_and_column : tuple[int, int]
         Row number and zero-based column of the cell at `index`.
 
+    Raises
+    ------
+    ValueError
+        If `index` is less than `offset`.
+
     See Also
     --------
     `locate_row`
         Obtain a row's flat-index range, indexed by zero-based column.
     """
+    if index < offset:
+        raise ValueError(f"Index {index} is before the first one, {offset}")
     box_of_indices_first: tuple[int, ...] = tuple(
         takewhile(
             index.__ge__,
@@ -145,10 +162,16 @@ def locate_row(
         Consecutive flat indices of row `n`, with `row_length(n)`
         entries.
 
+    Raises
+    ------
+    ValueError
+        If `n` is less than `row_start`.
+
     See Also
     --------
     `locate_index`
         Obtain the row and zero-based column of a flat index.
     """
+    _check_row(n, row_start)
     index_first: int = offset + sum(map(row_length, range(row_start, n)))
     return range(index_first, index_first + row_length(n))

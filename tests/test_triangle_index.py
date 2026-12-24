@@ -15,6 +15,11 @@ from oeis_tools.triangle_index import (
     locate_index,
     locate_row,
 )
+from oeis_tools.triangles import (
+    TRIANGLE_LAYOUTS,
+    TriangleLayout,
+    make_triangle,
+)
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Mapping, Sequence
@@ -136,3 +141,50 @@ def test_locate_row(
 ) -> None:
     """The range has one index for each cell of the complete row."""
     assert locate_row(n, row_length, row_start, offset) == expected
+
+
+def test_flatten_triangle_edges() -> None:
+    """Keep the supplied order, and accept a triangle without rows."""
+    assert flatten_triangle({}, int, 2, 1) == {}
+    assert list(flatten_triangle({3: (5,), 2: (7, 8, 9)}, int, 2, 1)) == [
+        3,
+        1,
+        2,
+    ]
+
+
+def test_before_the_first_row() -> None:
+    """Reject the rows and the indices before the first ones."""
+    with pytest.raises(ValueError, match="Row 1 is before"):
+        locate_row(1, int, 2, 1)
+    with pytest.raises(ValueError, match="Row 1 is before"):
+        flatten_triangle({3: (1,), 1: (5,)}, int, 2, 1)
+    with pytest.raises(ValueError, match="Index 0 is before"):
+        locate_index(0, int, 2, 1)
+
+
+def test_flatten_triangle_measures_each_row_once() -> None:
+    """The time grows with the rows, not with their square."""
+    calls: list[int] = []
+
+    def row_length(n: int) -> int:
+        calls.append(n)
+        return 1
+
+    flatten_triangle(dict.fromkeys(range(100), (0,)), row_length, 0, 0)
+    assert len(calls) <= 200
+
+
+@pytest.mark.parametrize("layout", TRIANGLE_LAYOUTS.values())
+def test_registered_layouts(layout: TriangleLayout) -> None:
+    """Go from a flat sequence to its rows and back."""
+    where = (layout.row_length, layout.row_start, layout.offset)
+    terms = {layout.offset + i: i * i for i in range(100)}
+    triangle = make_triangle(
+        terms.values(), layout.row_length, layout.row_start
+    )
+    assert flatten_triangle(triangle, *where) == terms
+    for index, term in terms.items():
+        n, column = locate_index(index, *where)
+        assert triangle[n][column] == term
+        assert locate_row(n, *where)[column] == index
