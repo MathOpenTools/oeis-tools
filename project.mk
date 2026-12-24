@@ -4,9 +4,6 @@
 # The Makefile (managed by the template) includes it first, so any
 # *_CMD set here replaces the default for KIND=python.
 
-# The author's common checks (YAML, Markdown…) only report: CI does
-# not run them.
-LINT_STRICT := 0
 # The optional dependencies are extras; there is no uv.lock.
 UV          := uv run --no-sync
 SETUP_CMD   := uv venv --allow-existing && \

@@ -3,7 +3,9 @@
 # Copyright (c) 2025 Enrique Pérez Herrero
 
 site_name: oeis-tools
-site_description: A Python toolkit for programmatic access, analysis, and visualization of integer sequences from the OEIS.
+site_description: >-
+  A Python toolkit for programmatic access, analysis, and visualization of
+  integer sequences from the OEIS.
 site_url: https://mathopentools.github.io/oeis-tools/
 
 theme:
